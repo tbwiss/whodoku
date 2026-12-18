@@ -1,4 +1,4 @@
-# Whodoku: room for murder
+# Whodoku: Sudoku with a body count
 
 A murder-mystery logic puzzle for the phone, in English and German, built on the Floordoku shell.
 
