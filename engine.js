@@ -104,13 +104,24 @@ function consistent(C, pos){
   return C.people.every((p,i) => holds(C, p.clue, i, pos) !== false);
 }
 
-/* All solutions (up to limit). Plain backtracking over people, most constrained first. */
+/* All solutions (up to limit). Backtracking over people, most constrained first.
+   After each placement only the statements that can change are re-checked; every
+   complete placement is then confirmed with the full rule check (consistent). */
 function solve(C, limit = 2){
   const X = prep(C), P = X.P, sols = [];
   const pos = new Array(P).fill(-1);
-  const dom = C.people.map((p,i) => { const d = []; for(let c=0;c<X.NN;c++){ if(X.blocked[c]) continue; const t = pos.slice(); t[i] = c; if(!p.clue || !UNARY.includes(p.clue.k) || holds(C, p.clue, i, t)) d.push(c); } return d; });
+  const dom = C.people.map((p,i) => { const d = []; for(let c=0;c<X.NN;c++){ if(X.blocked[c]) continue; const t = new Array(P).fill(-1); t[i] = c; if(!p.clue || !UNARY.includes(p.clue.k) || holds(C, p.clue, i, t)) d.push(c); } return d; });
+  // who must be re-checked when person i is placed
+  const group = C.people.map((p,j) => p.clue && (p.clue.k==='alone' || p.clue.k==='count') ? j : -1).filter(j => j >= 0);
+  const watch = C.people.map((_,i) => { const w = new Set([i, ...group]); C.people.forEach((p,j) => { if(p.clue && p.clue.q === i) w.add(j); }); return [...w].filter(j => C.people[j].clue); });
   const order = C.people.map((_,i) => i).sort((a,b) => dom[a].length - dom[b].length);
-  const usedR = new Array(X.n).fill(false), usedC = new Array(X.n).fill(false);
+  const usedR = new Array(X.n).fill(false), usedC = new Array(X.n).fill(false), R = X.room, vi = X.vi;
+  const ok = i => {
+    for(const j of watch[i]) if(holds(C, C.people[j].clue, j, pos) === false) return false;
+    const v = pos[vi];
+    if(v >= 0){ let k = 0; for(let j=0;j<P;j++) if(j!==vi && pos[j]>=0 && R[pos[j]]===R[v]) k++; if(k > 1) return false; }
+    return true;
+  };
   (function rec(k){
     if(sols.length >= limit) return;
     if(k === P){ if(consistent(C, pos)) sols.push(pos.slice()); return; }
@@ -119,7 +130,7 @@ function solve(C, limit = 2){
       const r = row(X,c), cc = col(X,c);
       if(usedR[r] || usedC[cc]) continue;
       pos[i] = c; usedR[r] = usedC[cc] = true;
-      if(consistent(C, pos)) rec(k+1);
+      if(ok(i)) rec(k+1);
       pos[i] = -1; usedR[r] = usedC[cc] = false;
       if(sols.length >= limit) return;
     }

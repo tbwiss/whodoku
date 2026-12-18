@@ -50,7 +50,7 @@ article h1{font-family:var(--sans);font-weight:700;font-size:clamp(26px,6vw,38px
 figure{margin:0}
 #board{display:block;width:100%;max-width:560px;margin:18px auto 0;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
 .bar{display:grid;gap:10px;max-width:560px;margin:16px auto 0}
-.bar svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.acts svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tray{display:grid;grid-template-columns:repeat(var(--k,6),minmax(0,1fr));gap:3px;background:var(--tint);border-radius:20px;padding:4px}
 .tray button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;padding:5px 1px 4px;border-radius:16px;font-size:11.5px;font-weight:500;color:var(--ink2);line-height:1.15}
 .tray .tn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -61,6 +61,12 @@ figure{margin:0}
 .tray button.on .dk{opacity:.32}
 .tray button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .tray button[aria-pressed=true] .dk{opacity:1}
+.sel{display:flex;gap:12px;align-items:flex-start;min-height:62px;padding:2px 6px 4px}
+.sel b{display:block;font-size:13px;font-weight:500;color:var(--ink2)}
+.sel b.ok::after{content:'✓';margin-left:6px;font-weight:600}
+.sel .say{display:block;font-family:var(--serif);font-size:18px;line-height:1.4;margin-top:1px}
+.sel .sx{font-size:14px;color:var(--ink2);padding-top:6px}
+.disc.x{background:none;border:1.5px solid var(--ink2);color:var(--ink);font-size:13px}
 .acts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .acts>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;padding:6px 2px;border-radius:16px;font-size:13px;border:1px solid var(--line);background:var(--bg);font-weight:500;color:var(--ink);white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:background .15s,border-color .15s}
 .acts>button:hover:not(:disabled){background:var(--tint);border-color:var(--ink2)}
@@ -272,6 +278,7 @@ q.say{quotes:'“' '”'}
     <div class="accl tacc" id="tacc" hidden></div>
     <svg id="tboard" class="plan" role="img" data-a="tboardA"></svg>
     <div class="tray" id="ttray" role="group" data-a="trayA"></div>
+    <div class="sel" id="tsel" aria-live="polite"></div>
     <ul class="clues" id="tclues"></ul>
     <div class="tbtns"><button id="thint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.6V16h6v-.1c0-.6.3-1.2.8-1.6A6.5 6.5 0 0 0 12 2.5z"/></svg><span data-t="hint"></span></button><button id="treset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7"/><path d="M4 4v4.5h4.5"/></svg><span data-t="tReset"></span></button></div>
     <button class="go" id="tgo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span data-t="tGo"></span></button>
@@ -294,6 +301,7 @@ q.say{quotes:'“' '”'}
     <svg id="board" class="plan" role="img" data-a="boardA"></svg>
     <div class="bar" role="toolbar" data-a="toolsA">
       <div class="tray" id="tray" role="group" data-a="trayA"></div>
+      <div class="sel" id="sel" aria-live="polite"></div>
       <div class="acts"><button id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span data-t="undo"></span></button><button id="redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span data-t="redo"></span></button><button id="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-t="check"></span></button><button id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.6V16h6v-.1c0-.6.3-1.2.8-1.6A6.5 6.5 0 0 0 12 2.5z"/></svg><span data-t="hint"></span></button><button id="clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17M9 6.5V4h6v2.5M6 6.5l1 13.5h10l1-13.5"/></svg><span data-t="clear"></span></button></div>
     </div>
     <figcaption id="status" aria-live="polite"></figcaption>
@@ -336,7 +344,8 @@ const E = window.WHODOKU;
 const PACKS = (window.WHODOKU_PACKS || []).filter(p => p && p.cases && p.cases.length).sort((a,b) => (a.order||0) - (b.order||0));
 const D = PACKS.flatMap(p => p.cases.map(c => Object.assign({}, c, {pack: p})));
 if(!D.length) document.body.insertAdjacentHTML('afterbegin','<p style="padding:24px">No cases found. Check that packs/classic.js and engine.js are next to index.html.</p>');
-const caseKey = i => D[i].pack.id + '/' + D[i].id;
+// rev: bump when a case's puzzle changes, so old saves of the earlier puzzle are not loaded into it
+const caseKey = i => D[i].pack.id + '/' + D[i].id + (D[i].rev ? '@' + D[i].rev : '');
 const SYM = {"piano": "<path class=\"a\" d=\"M.18 .26H.82V.42C.82 .53 .71 .56 .67 .65C.62 .77 .6 .88 .44 .88H.25C.21 .88 .18 .85 .18 .81Z\"/><path class=\"d\" d=\"M.24 .32H.76V.41C.76 .49 .67 .52 .62 .62C.58 .72 .56 .82 .44 .82H.27C.25 .82 .24 .81 .24 .79Z\"/><path d=\"M.28 .36L.58 .76\" stroke-width=\".018\"/><rect class=\"b\" x=\".18\" y=\".14\" width=\".64\" height=\".12\" rx=\".015\"/><path d=\"M.27 .14V.26M.36 .14V.26M.45 .14V.26M.54 .14V.26M.63 .14V.26M.72 .14V.26\"/><rect class=\"c\" x=\"0.25\" y=\".14\" width=\".04\" height=\".07\"/><rect class=\"c\" x=\"0.34\" y=\".14\" width=\".04\" height=\".07\"/><rect class=\"c\" x=\"0.52\" y=\".14\" width=\".04\" height=\".07\"/><rect class=\"c\" x=\"0.61\" y=\".14\" width=\".04\" height=\".07\"/><rect class=\"c\" x=\"0.7\" y=\".14\" width=\".04\" height=\".07\"/>", "bed": "<rect class=\"a\" x=\".24\" y=\".12\" width=\".52\" height=\".76\" rx=\".05\"/><rect class=\"b\" x=\".31\" y=\".18\" width=\".38\" height=\".13\" rx=\".045\"/><path class=\"d\" d=\"M.24 .4H.76V.83Q.76 .88 .71 .88H.29Q.24 .88 .24 .83Z\"/><path class=\"b\" d=\"M.58 .4L.76 .55V.4Z\"/>", "bath": "<rect class=\"a\" x=\".2\" y=\".12\" width=\".6\" height=\".76\" rx=\".1\"/><rect class=\"b\" x=\".27\" y=\".2\" width=\".46\" height=\".61\" rx=\".2\"/><circle class=\"c\" cx=\".5\" cy=\".29\" r=\".028\"/><rect class=\"d\" x=\".44\" y=\".1\" width=\".12\" height=\".06\" rx=\".02\"/>", "books": "<rect class=\"a\" x=\".1\" y=\".34\" width=\".8\" height=\".32\" rx=\".025\"/><rect class=\"d\" x=\"0.15\" y=\".39\" width=\"0.07\" height=\".22\" stroke=\"none\"/><rect class=\"c\" x=\"0.23\" y=\".39\" width=\"0.05\" height=\".22\" stroke=\"none\"/><rect class=\"d\" x=\"0.29\" y=\".39\" width=\"0.08\" height=\".22\" stroke=\"none\"/><rect class=\"b\" x=\"0.38\" y=\".39\" width=\"0.06\" height=\".22\" stroke=\"none\"/><rect class=\"d\" x=\"0.45\" y=\".39\" width=\"0.07\" height=\".22\" stroke=\"none\"/><rect class=\"c\" x=\"0.53\" y=\".39\" width=\"0.05\" height=\".22\" stroke=\"none\"/><rect class=\"d\" x=\"0.59\" y=\".39\" width=\"0.08\" height=\".22\" stroke=\"none\"/><rect class=\"b\" x=\"0.68\" y=\".39\" width=\"0.06\" height=\".22\" stroke=\"none\"/><rect class=\"d\" x=\"0.75\" y=\".39\" width=\"0.09\" height=\".22\" stroke=\"none\"/><rect x=\".1\" y=\".34\" width=\".8\" height=\".32\" rx=\".025\"/>", "stove": "<rect class=\"a\" x=\".16\" y=\".14\" width=\".68\" height=\".72\" rx=\".05\"/><circle class=\"b\" cx=\".35\" cy=\".34\" r=\".11\"/><circle cx=\".35\" cy=\".34\" r=\".05\"/><circle class=\"b\" cx=\".65\" cy=\".34\" r=\".08\"/><circle cx=\".65\" cy=\".34\" r=\".035\"/><circle class=\"b\" cx=\".35\" cy=\".61\" r=\".08\"/><circle cx=\".35\" cy=\".61\" r=\".035\"/><circle class=\"b\" cx=\".65\" cy=\".61\" r=\".11\"/><circle cx=\".65\" cy=\".61\" r=\".05\"/><circle class=\"c\" cx=\"0.3\" cy=\".8\" r=\".022\"/><circle class=\"c\" cx=\"0.43\" cy=\".8\" r=\".022\"/><circle class=\"c\" cx=\"0.57\" cy=\".8\" r=\".022\"/><circle class=\"c\" cx=\"0.7\" cy=\".8\" r=\".022\"/>", "sofa": "<rect class=\"a\" x=\".1\" y=\".24\" width=\".8\" height=\".52\" rx=\".06\"/><rect class=\"d\" x=\".1\" y=\".24\" width=\".8\" height=\".13\" rx=\".06\"/><rect class=\"d\" x=\".1\" y=\".24\" width=\".12\" height=\".52\" rx=\".06\"/><rect class=\"d\" x=\".78\" y=\".24\" width=\".12\" height=\".52\" rx=\".06\"/><rect class=\"b\" x=\".23\" y=\".38\" width=\".265\" height=\".36\" rx=\".04\"/><rect class=\"b\" x=\".505\" y=\".38\" width=\".265\" height=\".36\" rx=\".04\"/>", "table": "<g transform=\"rotate(0 .5 .5)\"><rect class=\"a\" x=\".39\" y=\".08\" width=\".22\" height=\".15\" rx=\".045\"/><path d=\"M.42 .095H.58\" stroke-width=\".05\"/></g><g transform=\"rotate(90 .5 .5)\"><rect class=\"a\" x=\".39\" y=\".08\" width=\".22\" height=\".15\" rx=\".045\"/><path d=\"M.42 .095H.58\" stroke-width=\".05\"/></g><g transform=\"rotate(180 .5 .5)\"><rect class=\"a\" x=\".39\" y=\".08\" width=\".22\" height=\".15\" rx=\".045\"/><path d=\"M.42 .095H.58\" stroke-width=\".05\"/></g><g transform=\"rotate(270 .5 .5)\"><rect class=\"a\" x=\".39\" y=\".08\" width=\".22\" height=\".15\" rx=\".045\"/><path d=\"M.42 .095H.58\" stroke-width=\".05\"/></g><circle class=\"d\" cx=\".5\" cy=\".5\" r=\".22\"/><circle class=\"b\" cx=\".5\" cy=\".5\" r=\".15\"/><circle class=\"c\" cx=\".5\" cy=\".5\" r=\".035\"/>", "desk": "<rect class=\"a\" x=\".1\" y=\".16\" width=\".8\" height=\".36\" rx=\".03\"/><rect class=\"b\" x=\".38\" y=\".22\" width=\".26\" height=\".19\" rx=\".02\"/><path d=\"M.38 .34H.64\"/><circle class=\"d\" cx=\".2\" cy=\".28\" r=\".06\"/><circle class=\"c\" cx=\".2\" cy=\".28\" r=\".02\"/><rect class=\"b\" x=\".71\" y=\".23\" width=\".12\" height=\".16\" rx=\".01\" transform=\"rotate(8 .77 .31)\"/><circle class=\"d\" cx=\".5\" cy=\".7\" r=\".13\"/><path d=\"M.38 .79Q.5 .9 .62 .79\" stroke-width=\".05\"/>", "chair": "<rect class=\"d\" x=\".18\" y=\".16\" width=\".64\" height=\".7\" rx=\".13\"/><rect class=\"b\" x=\".31\" y=\".33\" width=\".38\" height=\".45\" rx=\".08\"/><path d=\"M.36 .24H.64\" stroke-width=\".05\"/>", "rug": "<rect class=\"a\" x=\".17\" y=\".2\" width=\".66\" height=\".6\" rx=\".03\"/><rect class=\"b\" x=\".26\" y=\".29\" width=\".48\" height=\".42\" rx=\".02\"/><path class=\"d\" d=\"M.38 .5L.5 .39L.62 .5L.5 .61Z\"/><path d=\"M.17 .27H.1M.17 .39H.1M.17 .51H.1M.17 .63H.1M.17 .75H.1M.83 .27H.9M.83 .39H.9M.83 .51H.9M.83 .63H.9M.83 .75H.9\" stroke-width=\".02\"/>"};
 const FIG = '<circle cx=".5" cy=".2" r=".085"/><path d="M.44 .31L.27 .42L.3 .47L.44 .39L.42 .6L.31 .85L.37 .88L.5 .65L.63 .88L.69 .85L.58 .6L.56 .39L.7 .47L.73 .42L.56 .31Z"/>';
 const FIGSVG = `<svg viewBox="0 0 1 1" aria-hidden="true">${FIG}</svg>`;
@@ -380,7 +389,7 @@ const T = {
   go:'Start the first case', goCont:'Continue playing', nPlay:'Play', nCases:'Cases', nGuide:'Guide', casesH:'Cases',
   packCount:(d,n)=>`${d} of ${n} solved`, stNew:'New', stProg:'In progress', stDone:'Solved', playing:'Playing now', prog:(a,b)=>`${a} of ${b} cases solved`, meta:(d,s)=>`${d} · ${s} suspects`,
   prevCase:'Previous case', nextCase:'Next case', boardA:'Floor plan', tboardA:'Practice floor plan', toolsA:'Tools', trayA:'Pick a person or the cross',
-  undo:'Undo', redo:'Redo', check:'Check', hint:'Hint', clear:'Clear', xs:'Cross', vicS:'Victim', placedA:'placed',
+  undo:'Undo', redo:'Redo', check:'Check', hint:'Hint', clear:'Clear', xs:'Cross', xHelp:'Cross out: tap or swipe the squares where nobody can be.', vicS:'Victim', placedA:'placed',
   st_h:'Statements', vicLab:'the victim', vicT:'The victim. Place them on the plan too.', police:'Police report',
   accuse:'Accuse a suspect', accQ:'Who did it?', accGo:n=>`Accuse ${n}`, accPick:'Pick a suspect', cancel:'Cancel', accLock:'Place one more person right to accuse again', cleared:'cleared',
   accNo:n=>`Not ${n}. ${n} is cleared. Place one more person correctly, then accuse again.`,
@@ -409,7 +418,7 @@ const T = {
   vclue:{ room:c=>`The body was found ${rin(c.r)}.`, on:c=>`The body was found ${c.t==='chair'?'in':'on'} ${AN(c.t)} ${icon(c.t)}${FN[c.t]}.`, beside:c=>`The body was found right next to ${AN(c.t)} ${icon(c.t)}${FN[c.t]}.`}
  },
  de:{
-  doc:'Whodoku: Sudoku mit Leiche', tag:'Sudoku mit Leiche', toDark:'Zum dunklen Design wechseln', toLight:'Zum hellen Design wechseln',
+  doc:'Whodoku: Sudoku mit Twist', tag:'Sudoku mit Twist', toDark:'Zum dunklen Design wechseln', toLight:'Zum hellen Design wechseln',
   pitch:'Stelle alle ins Haus, eine Person pro Reihe und Spalte. Dann beschuldige den Täter.', hplay:'Übungsfall spielen', hhow:'So funktioniert es',
   i_h:'So funktioniert es', i_sub:'Ein Mord-Logikrätsel in drei Schritten.', goal:'<b>Dein Ziel:</b> den Täter beschuldigen. Indem du alle platzierst, findest du heraus, wer es war.',
   s1h:'Lies die Aussagen', s1p:'Jede verdächtige Person verrät dir eine Sache darüber, wo sie war: ein Zimmer, ein Möbelstück oder eine andere Person.',
@@ -428,7 +437,7 @@ const T = {
   go:'Ersten Fall starten', goCont:'Weiterspielen', nPlay:'Spielen', nCases:'Fälle', nGuide:'Anleitung', casesH:'Fälle',
   packCount:(d,n)=>`${d} von ${n} gelöst`, stNew:'Neu', stProg:'Begonnen', stDone:'Gelöst', playing:'Aktueller Fall', prog:(a,b)=>`${a} von ${b} Fällen gelöst`, meta:(d,s)=>`${DIFF_DE[d]||d} · ${s} Verdächtige`,
   prevCase:'Vorheriger Fall', nextCase:'Nächster Fall', boardA:'Grundriss', tboardA:'Übungsgrundriss', toolsA:'Werkzeuge', trayA:'Wähle eine Person oder das Kreuz',
-  undo:'Zurück', redo:'Vor', check:'Prüfen', hint:'Tipp', clear:'Leeren', xs:'Kreuz', vicS:'Opfer', placedA:'platziert',
+  undo:'Zurück', redo:'Vor', check:'Prüfen', hint:'Tipp', clear:'Leeren', xs:'Kreuz', xHelp:'Ausschließen: Tippe oder wische über die Felder, auf denen niemand sein kann.', vicS:'Opfer', placedA:'platziert',
   st_h:'Aussagen', vicLab:'das Opfer', vicT:'Das Opfer. Platziere es auch auf dem Plan.', police:'Polizeibericht',
   accuse:'Jemanden beschuldigen', accQ:'Wer war es?', accGo:n=>`${n} beschuldigen`, accPick:'Wähle eine Person', cancel:'Abbrechen', accLock:'Platziere eine weitere Person richtig', cleared:'entlastet',
   accNo:n=>`Nicht ${n}. ${n} ist entlastet. Platziere eine weitere Person richtig und beschuldige dann erneut.`,
@@ -492,11 +501,18 @@ function boardSVG(C, pos, xs, o = {}){
     if(c<n-1){ const l = `<line x1="${c+1}" y1="${r}" x2="${c+1}" y2="${r+1}"/>`; if(R[i]!==R[i+1]) walls += l; else dots += l; }
     if(r<n-1){ const l = `<line x1="${c}" y1="${r+1}" x2="${c+1}" y2="${r+1}"/>`; if(R[i]!==R[i+n]) walls += l; else dots += l; } }
   s += `<g class="gd">${dots}</g><g class="gw">${walls}</g><rect x="0" y="0" width="${n}" height="${n}" class="go"/>`;
-  if(o.labels !== false) C.rooms.forEach((rm,r) => {
-    const c = rm.lab, two = c%n < n-1 && R[c+1]===r && !X.fat[c+1], txt = rname(rm.t).toUpperCase();
-    const fs = Math.min(.2, ((two ? 2 : 1) - .12) / (txt.length * .72));
-    s += `<text x="${c%n + .07}" y="${Math.floor(c/n) + .07 + fs*.82}" font-size="${fs.toFixed(3)}" class="rlab">${esc(txt)}</text>`;
-  });
+  if(o.labels !== false){
+    // each label sits on free squares of its room (its own label squares if they have room);
+    // all labels on a board share one font size
+    const run = c => { let k = 0; while(k < 3 && c%n + k < n && R[c+k]===R[c] && !X.fat[c+k]) k++; return k; };
+    const labs = C.rooms.map((rm,r) => {
+      let cell = rm.lab, w = X.fat[cell] ? 0 : run(cell);
+      if(w < 2) for(let c=0;c<n*n;c++){ if(R[c]!==r) continue; const k = run(c); if(k > w){ w = k; cell = c; } }
+      return {cell, w: Math.max(w,1), txt: rname(rm.t).toUpperCase()};
+    });
+    const fs = Math.min(.2, ...labs.map(l => (l.w - .14) / (l.txt.length * .72)));
+    labs.forEach(l => { s += `<text x="${l.cell%n + .07}" y="${Math.floor(l.cell/n) + .07 + fs*.82}" font-size="${fs.toFixed(3)}" class="rlab">${esc(l.txt)}</text>`; });
+  }
   s += C.furn.map(f => `<g transform="translate(${f.c%n} ${Math.floor(f.c/n)})" class="gfu fu">${SYM[f.t]}</g>`).join('');
   (xs||[]).forEach(c => { if(pos.includes(c)) return; const x = c%n+.5, y = Math.floor(c/n)+.5, d = .15;
     s += `<path class="gx2${o.flashX && o.flashX.has(c) ? ' flash' : ''}" d="M${x-d} ${y-d}L${x+d} ${y+d}M${x+d} ${y-d}L${x-d} ${y+d}"/>`; });
@@ -543,6 +559,14 @@ function Game(el, kind){
     el.tray.innerHTML = g.order().map(i => { const p = C.people[i], on = st.pos[i] >= 0;
       return `<button data-i="${i}" aria-pressed="${g.tool===i}" class="${on ? 'on' : ''}" aria-label="${esc(pname(C,i))}${on ? ', ' + t('placedA') : ''}"><span class="dk${p.v ? ' vic' : ''}" aria-hidden="true">${p.v ? FIGSVG : esc(p.name[0])}</span><span class="tn" aria-hidden="true">${esc(p.v ? t('vicS') : p.name)}</span></button>`; }).join('')
       + `<button data-i="-1" aria-pressed="${g.tool===-1}"><span class="dk x" aria-hidden="true">✕</span><span class="tn">${t('xs')}</span></button>`;
+    // the picked person's statement, right under the tray
+    if(el.sel){
+      const i = g.tool, p = C.people[i];
+      if(solved) el.sel.innerHTML = '';
+      else if(i < 0) el.sel.innerHTML = `<span class="disc x" aria-hidden="true">✕</span><span class="sx">${t('xHelp')}</span>`;
+      else { const ok = !!p.clue && E.holds(C, p.clue, i, st.pos) === true;
+        el.sel.innerHTML = `<span class="disc${p.v ? ' vic' : ''}" aria-hidden="true">${p.v ? FIGSVG : esc(p.name[0])}</span><span><b class="${ok ? 'ok' : ''}">${p.v ? (p.clue ? t('police') : esc(vname(C))) : esc(p.name)}</b>${p.v ? `<span class="say">${p.clue ? clueText(C,i) : t('vicT')}</span>` : `<q class="say">${clueText(C,i)}</q>`}</span>`; }
+    }
     // statements
     const pos = st.pos, all = pos.every(c => c >= 0), clean = all && !E.ruleProblems(C, pos).length;
     el.clues.innerHTML = g.order().map(i => { const p = C.people[i];
@@ -633,7 +657,7 @@ function cs(i){ const k = caseKey(i); return S.c[k] || (S.c[k] = {pos:null, x:[]
 function save(){ if(D[S.cur]) S.curKey = caseKey(S.cur); try{ localStorage.setItem(STORE, JSON.stringify(S)); }catch(e){} }
 const smooth = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 
-const G = Game({board: $('board'), tray: $('tray'), clues: $('clues')}, 'main');
+const G = Game({board: $('board'), tray: $('tray'), clues: $('clues'), sel: $('sel')}, 'main');
 let C = null, accSel = -1;
 function load(i){
   S.cur = i; C = D[i];
@@ -791,7 +815,7 @@ function guideArt(){
 /* ---------- Practice case ---------- */
 const TU = {"n": 3, "room": [2, 2, 2, 1, 1, 0, 1, 1, 0], "rooms": [{"t": "dining", "lab": 5}, {"t": "bath", "lab": 3}, {"t": "hall", "lab": 0}], "furn": [{"t": "rug", "c": 2}, {"t": "bath", "c": 6}, {"t": "table", "c": 8}], "people": [{"name": "Ada", "cell": 3, "v": 0, "k": 1, "clue": {"k": "edge", "e": "left"}}, {"name": "Ben", "cell": 2, "v": 0, "k": 0, "clue": {"k": "on", "t": "rug"}}, {"name": "Mr Gray", "cell": 7, "v": 1, "k": 0, "clue": null}]};
 TU.victim = {en:'Mr Gray', de:'Herr Grau', deDat:'Herrn Grau'};
-const tG = Game({board: $('tboard'), tray: $('ttray'), clues: $('tclues')}, 'tut');
+const tG = Game({board: $('tboard'), tray: $('ttray'), clues: $('tclues'), sel: $('tsel')}, 'tut');
 let tAcc = false, tAccMsg = '', tHintMsg = '';
 const tWin = () => tAcc && tG.done();
 function tRender(){ tG.st.solved = tWin(); tG.render(); }

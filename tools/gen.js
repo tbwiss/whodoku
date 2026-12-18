@@ -2,6 +2,7 @@
 // generate(spec, seed) -> a case with exactly one solution that a person can reach
 // without guessing (checked with the same propagation the hints use).
 const E = require('../engine.js');
+const {aha} = require('./aha.js');
 
 function rng(seed){ let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const pick = (R, a) => a[Math.floor(R() * a.length)];
@@ -13,17 +14,20 @@ const THEME = {
   study: ['desk','chair','books'], library: ['books','chair','rug'], bedroom: ['bed','rug','chair'],
   bath: ['bath','rug'], hall: ['rug','chair','books'], music: ['piano','chair','rug'],
 };
+// What each level must look like when played (see tools/aha.js):
+// few people placeable straight from their own statement, at least one step that needs
+// statements combined, and the killer only clear late in the solve.
 const LEVEL = {
-  Practice: {n:3, rooms:[3,3], need: r => r.level <= 2},
-  Easy:   {n:5, rooms:[4,5], need: r => r.level <= 2},
-  Medium: {n:6, rooms:[5,6], need: r => r.level === 3 && r.l3 >= 1 && r.l3 <= 8},
-  Hard:   {n:7, rooms:[6,7], need: r => r.level === 3 && r.l3 >= 5},
+  Practice: {n:3, rooms:[3,3], need: (r) => r.level <= 2},
+  Easy:   {n:5, rooms:[4,5], need: (r,a) => a.direct <= 2 && a.ahas >= 1 && a.killerAt >= .5 && r.l3 <= 15},
+  Medium: {n:6, rooms:[5,6], need: (r,a) => a.direct <= 2 && a.ahas >= 1 && a.killerAt >= .6 && r.l3 <= 30},
+  Hard:   {n:7, rooms:[6,7], need: (r,a) => a.direct <= 3 && a.ahas >= 1 && a.killerAt >= .66 && r.l3 >= 15 && r.l3 <= 70},
 };
 const WEIGHT = {
   Practice: {room:5, on:4, beside:3, floor:1, edge:1, notRoom:0, with:1, notWith:0, above:0, below:0, leftOf:0, rightOf:0, alone:1, count:0},
-  Easy:   {room:5, on:4, beside:4, floor:1, edge:2, notRoom:1, with:2, notWith:1, above:1, below:1, leftOf:1, rightOf:1, alone:2, count:1},
-  Medium: {room:3, on:3, beside:4, floor:1, edge:2, notRoom:2, with:3, notWith:2, above:2, below:2, leftOf:2, rightOf:2, alone:3, count:2},
-  Hard:   {room:2, on:2, beside:3, floor:1, edge:2, notRoom:3, with:3, notWith:3, above:3, below:3, leftOf:3, rightOf:3, alone:3, count:3},
+  Easy:   {room:2, on:2, beside:4, floor:1, edge:2, notRoom:2, with:3, notWith:2, above:2, below:2, leftOf:2, rightOf:2, alone:3, count:2},
+  Medium: {room:1, on:1, beside:4, floor:1, edge:2, notRoom:3, with:3, notWith:3, above:3, below:3, leftOf:3, rightOf:3, alone:3, count:3},
+  Hard:   {room:1, on:1, beside:3, floor:1, edge:2, notRoom:3, with:3, notWith:3, above:3, below:3, leftOf:3, rightOf:3, alone:3, count:3},
 };
 
 function layout(R, n, nr){
@@ -55,14 +59,16 @@ function build(spec, R){
   const nr = L.rooms[0] + Math.floor(R()*(L.rooms[1]-L.rooms[0]+1));
   const room = layout(R, n, nr);
   const types = shuffle(R, Object.keys(THEME)).slice(0, nr);
-  const rooms = types.map((t,r) => {
-    const cells = room.map((x,c) => x===r ? c : -1).filter(c => c>=0);
-    const lab = cells[0];
-    return {t, lab};
-  });
+  // every room gets a label on two free squares side by side, so all labels fit at one size
+  const rooms = [];
+  for(let r=0;r<nr;r++){
+    const lab = room.findIndex((x,c) => x===r && c%n < n-1 && room[c+1]===r);
+    if(lab < 0) return null;
+    rooms.push({t: types[r], lab});
+  }
   const furn = [];
   const reserved = new Set();
-  rooms.forEach((rm,r) => { reserved.add(rm.lab); if(rm.lab%n < n-1 && room[rm.lab+1]===r) reserved.add(rm.lab+1); });
+  rooms.forEach(rm => { reserved.add(rm.lab); reserved.add(rm.lab+1); });
   rooms.forEach((rm,r) => {
     const cells = shuffle(R, room.map((x,c) => x===r ? c : -1).filter(c => c>=0 && !reserved.has(c)));
     const k = Math.max(1, Math.min(3, Math.round((cells.length + 1) / 3.2)));
@@ -107,10 +113,12 @@ function trueClues(C, i){
   return out;
 }
 
-function generate(spec, seed){
+function generate(spec, seed, stats){
+  const st = stats || {};
+  const bump = k => st[k] = (st[k]||0) + 1;
   const R = rng(seed);
   const W = WEIGHT[spec.diff], L = LEVEL[spec.diff];
-  for(let attempt=0; attempt<400; attempt++){
+  for(let attempt=0; attempt<(spec.maxAttempts||400); attempt++){
     const C = build(spec, R); if(!C) continue;
     const opts = C.people.map((_,i) => trueClues(C, i));
     const w = cl => (W[cl.k] || 0) / (cl.k==='notRoom' ? 3 : 1) / (['with','notWith','above','below','leftOf','rightOf'].includes(cl.k) ? 2 : 1);
@@ -131,9 +139,12 @@ function generate(spec, seed){
       if(!kill.length) continue;
       C.people[i].clue = wpick(R, kill, x => w(x) + .2);
     }
-    if(!ok) continue;
+    if(!ok){ bump('notUnique'); continue; }
+    bump('unique');
     const g = E.propagate(C);
-    if(!g.solved || !L.need(g)) continue;
+    if(!g.solved){ bump('needsGuess'); continue; }
+    const a = aha(C, g);
+    if(!L.need(g, a)){ bump(a.direct>2?'tooDirect':a.ahas<(spec.diff==='Hard'?2:1)?'noAha':a.killerAt<.6?'killerEarly':'other'); continue; }
     if(spec.diff === 'Practice' && C.people.some(p => p.v && p.clue)) continue;
     const kinds = C.people.filter(p => p.clue).map(p => p.clue.k);
     // variety: no statement kind more than twice; harder cases need people-to-people statements
@@ -142,7 +153,7 @@ function generate(spec, seed){
     const rel = kinds.filter(k => E.PAIR.includes(k) || k==='alone' || k==='count').length;
     if(rel < (spec.diff==='Hard' ? 3 : spec.diff==='Medium' ? 2 : 0)) continue;
     delete C._x;
-    return {C, grade: g, attempt};
+    return {C, grade: g, aha: a, attempt};
   }
   return null;
 }

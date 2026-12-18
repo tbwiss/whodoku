@@ -1,43 +1,189 @@
 {
-  "id": "classic",
-  "order": 1,
-  "title": {"en": "Seven houses", "de": "Sieben Häuser"},
-  "blurb": {"en": "Seven houses, one killer in each.", "de": "Sieben Häuser, in jedem ein Täter."},
-  "cases": [
-    {"id": "vicarage", "diff": "Easy", "maxLevel": 1,
-     "title": {"en": "The vicarage", "de": "Das Pfarrhaus"},
-     "blurb": {"en": "Reverend Pike never finished his Sunday sermon. Four guests were in the vicarage that evening, and one of them was alone with him.", "de": "Pfarrer Pike hat seine Sonntagspredigt nie beendet. Vier Gäste waren an dem Abend im Pfarrhaus, und einer von ihnen war allein mit ihm."},
-     "victim": {"en": "Reverend Pike", "de": "Pfarrer Pike", "deDat": "Pfarrer Pike"},
-     "suspects": ["Agnes", "Bruno", "Clara", "Dev"]},
-    {"id": "bakery", "diff": "Easy",
-     "title": {"en": "Above the bakery", "de": "Über der Bäckerei"},
-     "blurb": {"en": "Mr Brandt lived above his bakery. At five in the morning the ovens were cold and Mr Brandt was dead.", "de": "Herr Brandt wohnte über seiner Bäckerei. Um fünf Uhr morgens waren die Öfen kalt und Herr Brandt war tot."},
-     "victim": {"en": "Mr Brandt", "de": "Herr Brandt", "deDat": "Herrn Brandt"},
-     "suspects": ["Elsa", "Gus", "Hanna", "Ivo"]},
-    {"id": "lodge", "diff": "Medium",
-     "title": {"en": "The ski lodge", "de": "Die Skihütte"},
-     "blurb": {"en": "Snow closed the pass at dusk. By midnight Madame Roux lay still in her lodge, and nobody could have left.", "de": "Der Schnee schloss den Pass in der Dämmerung. Um Mitternacht lag Madame Roux reglos in ihrer Hütte, und niemand konnte weg."},
-     "victim": {"en": "Madame Roux", "de": "Madame Roux", "deDat": "Madame Roux"},
-     "suspects": ["Anton", "Bea", "Carl", "Dora", "Emil"]},
-    {"id": "observatory", "diff": "Medium",
-     "title": {"en": "The observatory", "de": "Die Sternwarte"},
-     "blurb": {"en": "Professor Lind was watching a comet. Her five assistants say they were busy elsewhere in the house.", "de": "Professorin Lind beobachtete einen Kometen. Ihre fünf Assistenten sagen, sie seien woanders im Haus beschäftigt gewesen."},
-     "victim": {"en": "Professor Lind", "de": "Professorin Lind", "deDat": "Professorin Lind"},
-     "suspects": ["Felix", "Greta", "Hugo", "Iris", "Jonas"]},
-    {"id": "houseboat", "diff": "Medium",
-     "title": {"en": "The houseboat", "de": "Das Hausboot"},
-     "blurb": {"en": "Captain Moss threw a party on his houseboat. When the music stopped, he did not get up again.", "de": "Kapitän Moss gab auf seinem Hausboot ein Fest. Als die Musik verstummte, stand er nicht mehr auf."},
-     "victim": {"en": "Captain Moss", "de": "Kapitän Moss", "deDat": "Kapitän Moss"},
-     "suspects": ["Kai", "Lena", "Nils", "Olga", "Pia"]},
-    {"id": "manor", "diff": "Hard",
-     "title": {"en": "Ashby Manor", "de": "Ashby Manor"},
-     "blurb": {"en": "Lady Ashby read her new will to the family after dinner. Before dessert, she was dead.", "de": "Lady Ashby las der Familie nach dem Essen ihr neues Testament vor. Vor dem Dessert war sie tot."},
-     "victim": {"en": "Lady Ashby", "de": "Lady Ashby", "deDat": "Lady Ashby"},
-     "suspects": ["Basil", "Cora", "Desmond", "Edith", "Florence", "Gideon"]},
-    {"id": "embassy", "diff": "Hard",
-     "title": {"en": "The embassy dinner", "de": "Das Botschaftsessen"},
-     "blurb": {"en": "Ambassador Kell hosted six guests. The doors were locked all night, so one of them must have done it.", "de": "Botschafter Kell hatte sechs Gäste. Die Türen waren die ganze Nacht verschlossen, also muss es einer von ihnen gewesen sein."},
-     "victim": {"en": "Ambassador Kell", "de": "Botschafter Kell", "deDat": "Botschafter Kell"},
-     "suspects": ["Ines", "Boris", "Chen", "Dalia", "Elio", "Fiona"]}
-  ]
+ "id": "classic",
+ "order": 1,
+ "title": {
+  "en": "Seven houses",
+  "de": "Sieben Häuser"
+ },
+ "blurb": {
+  "en": "Seven houses, one killer in each.",
+  "de": "Sieben Häuser, in jedem ein Täter."
+ },
+ "cases": [
+  {
+   "id": "vicarage",
+   "diff": "Easy",
+   "title": {
+    "en": "The vicarage",
+    "de": "Das Pfarrhaus"
+   },
+   "blurb": {
+    "en": "Reverend Pike never finished his Sunday sermon. Four guests were in the vicarage that evening, and one of them was alone with him.",
+    "de": "Pfarrer Pike hat seine Sonntagspredigt nie beendet. Vier Gäste waren an dem Abend im Pfarrhaus, und einer von ihnen war allein mit ihm."
+   },
+   "victim": {
+    "en": "Reverend Pike",
+    "de": "Pfarrer Pike",
+    "deDat": "Pfarrer Pike"
+   },
+   "suspects": [
+    "Agnes",
+    "Bruno",
+    "Clara",
+    "Dev"
+   ],
+   "rev": 3
+  },
+  {
+   "id": "bakery",
+   "diff": "Easy",
+   "title": {
+    "en": "Above the bakery",
+    "de": "Über der Bäckerei"
+   },
+   "blurb": {
+    "en": "Mr Brandt lived above his bakery. At five in the morning the ovens were cold and Mr Brandt was dead.",
+    "de": "Herr Brandt wohnte über seiner Bäckerei. Um fünf Uhr morgens waren die Öfen kalt und Herr Brandt war tot."
+   },
+   "victim": {
+    "en": "Mr Brandt",
+    "de": "Herr Brandt",
+    "deDat": "Herrn Brandt"
+   },
+   "suspects": [
+    "Elsa",
+    "Gus",
+    "Hanna",
+    "Ivo"
+   ],
+   "rev": 3
+  },
+  {
+   "id": "lodge",
+   "diff": "Medium",
+   "title": {
+    "en": "The ski lodge",
+    "de": "Die Skihütte"
+   },
+   "blurb": {
+    "en": "Snow closed the pass at dusk. By midnight Madame Roux lay still in her lodge, and nobody could have left.",
+    "de": "Der Schnee schloss den Pass in der Dämmerung. Um Mitternacht lag Madame Roux reglos in ihrer Hütte, und niemand konnte weg."
+   },
+   "victim": {
+    "en": "Madame Roux",
+    "de": "Madame Roux",
+    "deDat": "Madame Roux"
+   },
+   "suspects": [
+    "Anton",
+    "Bea",
+    "Carl",
+    "Dora",
+    "Emil"
+   ],
+   "rev": 2
+  },
+  {
+   "id": "observatory",
+   "diff": "Medium",
+   "title": {
+    "en": "The observatory",
+    "de": "Die Sternwarte"
+   },
+   "blurb": {
+    "en": "Professor Lind was watching a comet. Her five assistants say they were busy elsewhere in the house.",
+    "de": "Professorin Lind beobachtete einen Kometen. Ihre fünf Assistenten sagen, sie seien woanders im Haus beschäftigt gewesen."
+   },
+   "victim": {
+    "en": "Professor Lind",
+    "de": "Professorin Lind",
+    "deDat": "Professorin Lind"
+   },
+   "suspects": [
+    "Felix",
+    "Greta",
+    "Hugo",
+    "Iris",
+    "Jonas"
+   ],
+   "rev": 2
+  },
+  {
+   "id": "houseboat",
+   "diff": "Medium",
+   "title": {
+    "en": "The houseboat",
+    "de": "Das Hausboot"
+   },
+   "blurb": {
+    "en": "Captain Moss threw a party on his houseboat. When the music stopped, he did not get up again.",
+    "de": "Kapitän Moss gab auf seinem Hausboot ein Fest. Als die Musik verstummte, stand er nicht mehr auf."
+   },
+   "victim": {
+    "en": "Captain Moss",
+    "de": "Kapitän Moss",
+    "deDat": "Kapitän Moss"
+   },
+   "suspects": [
+    "Kai",
+    "Lena",
+    "Nils",
+    "Olga",
+    "Pia"
+   ],
+   "rev": 3
+  },
+  {
+   "id": "manor",
+   "diff": "Hard",
+   "title": {
+    "en": "Ashby Manor",
+    "de": "Ashby Manor"
+   },
+   "blurb": {
+    "en": "Lady Ashby read her new will to the family after dinner. Before dessert, she was dead.",
+    "de": "Lady Ashby las der Familie nach dem Essen ihr neues Testament vor. Vor dem Dessert war sie tot."
+   },
+   "victim": {
+    "en": "Lady Ashby",
+    "de": "Lady Ashby",
+    "deDat": "Lady Ashby"
+   },
+   "suspects": [
+    "Basil",
+    "Cora",
+    "Desmond",
+    "Edith",
+    "Florence",
+    "Gideon"
+   ],
+   "rev": 2
+  },
+  {
+   "id": "embassy",
+   "diff": "Hard",
+   "title": {
+    "en": "The embassy dinner",
+    "de": "Das Botschaftsessen"
+   },
+   "blurb": {
+    "en": "Ambassador Kell hosted six guests. The doors were locked all night, so one of them must have done it.",
+    "de": "Botschafter Kell hatte sechs Gäste. Die Türen waren die ganze Nacht verschlossen, also muss es einer von ihnen gewesen sein."
+   },
+   "victim": {
+    "en": "Ambassador Kell",
+    "de": "Botschafter Kell",
+    "deDat": "Botschafter Kell"
+   },
+   "suspects": [
+    "Ines",
+    "Boris",
+    "Chen",
+    "Dalia",
+    "Elio",
+    "Fiona"
+   ],
+   "rev": 2
+  }
+ ]
 }
