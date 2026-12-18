@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whodoku: room for murder</title>
+<meta name="claude:search" content="Whodoku is a phone-friendly murder-mystery logic puzzle in English or German. You place every suspect and the victim on a floor plan of rooms and furniture, one person per row and column, using each suspect's statement, then accuse the one person alone with the victim. Clean white editorial style with serif text and a red accent; a Sudoku-style whodunit with seven cases, a guide and a practice case.">
+<meta name="description" content="Place every suspect in the house, one per row and column, and find who was alone with the victim. A murder-mystery logic puzzle for your phone, in English and German.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Whodoku">
+<meta property="og:title" content="Whodoku: room for murder">
+<meta property="og:description" content="Place every suspect in the house, one per row and column, and find who was alone with the victim.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1.2' y='1.2' width='29.6' height='29.6' rx='6' fill='%23fff'/%3E%3Crect x='16' y='6' width='10' height='11' fill='%23f4c7c3'/%3E%3Cpath d='M6 6H26V26H6Z M16 6V17H26 M6 17H11' fill='none' stroke='%231f1f1f' stroke-width='2.4'/%3E%3Ccircle cx='19' cy='10' r='2.4' fill='%23e0443e'/%3E%3Ccircle cx='23' cy='14' r='2.4' fill='%231f1f1f'/%3E%3Ccircle cx='10' cy='22' r='2.4' fill='%231f1f1f'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/serif-700.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Inter';src:url('fonts/inter-400.woff2') format('woff2');font-weight:400;font-display:swap}@font-face{font-family:'Inter';src:url('fonts/inter-500.woff2') format('woff2');font-weight:500;font-display:swap}@font-face{font-family:'Inter';src:url('fonts/inter-600.woff2') format('woff2');font-weight:600;font-display:swap}@font-face{font-family:'Inter';src:url('fonts/inter-700.woff2') format('woff2');font-weight:700;font-display:swap}@font-face{font-family:'Source Serif 4';src:url('fonts/serif-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:'Source Serif 4';src:url('fonts/serif-700.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:'Source Serif 4';src:url('fonts/serif-400i.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#242424,#e8e8e8);--ink2:light-dark(#6b6b6b,#a8a8a8);--rule:light-dark(#f0f0f0,#2a2a2a);--grid:light-dark(#d0d0d0,#4a4a4a);--tint:light-dark(#f2f2f2,#1f1f1f);--block:light-dark(#e9e9e9,#262626);--red:light-dark(#c4302b,#ff6b5e);--redt:light-dark(#fbe9e7,#3a1f1c);--icon:light-dark(#4d4d4d,#bdbdbd);--f1:light-dark(#ececec,#2b2b2b);--f2:light-dark(#d9d9d9,#3d3d3d);--line:light-dark(#d4d4d4,#3a3a3a);--serif:'Source Serif 4',Georgia,Cambria,serif;--sans:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;-webkit-tap-highlight-color:transparent}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+.col{max-width:728px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-left,0px))}
+@media(max-width:420px){.col{padding:0 16px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+.top{border-bottom:1px solid var(--rule)}
+.top .col{display:flex;align-items:center;justify-content:space-between;height:57px;max-width:1192px}
+.brand{font-family:var(--serif);font-weight:700;font-size:24px;letter-spacing:-.02em;white-space:nowrap}
+.brand i{font-weight:400;font-size:17px;color:var(--ink2);letter-spacing:0;margin-left:8px}
+@media(max-width:440px){.top .col{height:auto;padding-block:8px}.brand{font-size:22px;line-height:1.1}.brand i{display:block;font-size:14px;margin:2px 0 0}}
+.tops{display:flex;align-items:center;gap:4px}.lang{display:flex;align-items:center}.lang .gl,.thm svg{width:19px;height:19px;fill:none;stroke:var(--ink2);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.lang .gl{margin-right:4px}.sep{width:1px;height:20px;background:var(--line);margin:0 6px}.thm{width:44px;height:44px;display:grid;place-items:center;border-radius:22px}.thm:hover{background:var(--tint)}.thm .sun,:root.dk .thm .moon{display:none}:root.dk .thm .sun{display:block}.lang button{min-height:44px;min-width:34px;padding:0 4px;font-size:14px;font-weight:500;color:var(--ink2)}.lang button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+
+/* play view */
+article{padding:20px 0 40px}
+article h1{font-family:var(--sans);font-weight:700;font-size:clamp(26px,6vw,38px);line-height:1.15;letter-spacing:-.02em;margin:0;text-align:center}
+.sub{font-size:20px;line-height:1.45;color:var(--ink2);margin:10px 0 0}
+.chead{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:4px}
+.cnav{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:var(--ink)}
+.cnav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cnav:hover:not(:disabled){background:var(--tint)}.cnav:disabled{opacity:.25;cursor:default}
+.story{margin:10px 0 0;text-align:center}.story .sub{margin:0;font-size:18px}
+.pgrid{display:block}
+@media(min-width:1000px){main.col:has(#v-play:not([hidden])){max-width:1120px}.pgrid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:56px;align-items:start}.pside .sec{margin-top:8px}}
+figure{margin:0}
+#board{display:block;width:100%;max-width:560px;margin:18px auto 0;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.bar{display:grid;gap:10px;max-width:560px;margin:16px auto 0}
+.bar svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tray{display:grid;grid-template-columns:repeat(var(--k,6),minmax(0,1fr));gap:3px;background:var(--tint);border-radius:20px;padding:4px}
+.tray button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;padding:5px 1px 4px;border-radius:16px;font-size:11.5px;font-weight:500;color:var(--ink2);line-height:1.15}
+.tray .tn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tray .dk{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;font-weight:600;transition:opacity .15s}
+.tray .dk.vic{background:var(--redt);border:1.5px dashed var(--red)}
+.tray .dk.vic svg,.disc.vic svg{width:22px;height:22px;fill:var(--red);stroke:none}
+.tray .dk.x{background:none;border:1.5px solid var(--ink2);color:var(--ink);font-size:13px}
+.tray button.on .dk{opacity:.32}
+.tray button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.tray button[aria-pressed=true] .dk{opacity:1}
+.acts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.acts>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;padding:6px 2px;border-radius:16px;font-size:13px;border:1px solid var(--line);background:var(--bg);font-weight:500;color:var(--ink);white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:background .15s,border-color .15s}
+.acts>button:hover:not(:disabled){background:var(--tint);border-color:var(--ink2)}
+.acts>button:active:not(:disabled){transform:translateY(1px)}
+.acts>button:disabled{opacity:.4;cursor:default;box-shadow:none}
+figcaption{min-height:40px;margin-top:12px;text-align:center;font-size:14px;color:var(--ink2)}
+figcaption strong{color:var(--ink);font-weight:500}
+.ic{width:1.4em;height:1.4em;vertical-align:-.32em;margin-right:3px;stroke-width:.045}
+
+/* the plan */
+.plan .gd{stroke:var(--grid);stroke-width:.02;stroke-dasharray:.04 .07}
+.plan .gw{stroke:var(--ink);stroke-width:.075;stroke-linecap:square}
+.plan .go{fill:none;stroke:var(--ink);stroke-width:.11}
+.plan .bk{fill:var(--block)}
+.plan .tv{fill:var(--redt)}
+.plan .rlab{fill:var(--ink2);font-family:var(--sans);font-weight:600;letter-spacing:.04em}
+.plan .gfu{stroke-width:.026}
+.fu{fill:none;stroke:var(--icon);stroke-linejoin:round;stroke-linecap:round}.fu .a{fill:var(--f1)}.fu .d{fill:var(--f2)}.fu .b{fill:var(--bg)}.fu .c{fill:var(--icon);stroke:none}
+.plan .gx2{fill:none;stroke:var(--ink2);stroke-width:.05;stroke-linecap:round}
+.plan .gv{fill:var(--red)}
+.plan .vbg{fill:var(--redt);stroke:var(--red);stroke-width:.035;stroke-dasharray:.07 .05}
+.plan .pd{fill:var(--ink)}.plan .pk{fill:var(--red)}
+.plan .td{fill:var(--bg);font-family:var(--sans);font-weight:600}
+.plan .ring{fill:none;stroke:var(--ink);stroke-width:.035;stroke-dasharray:.08 .06}
+.plan .cf{fill:none;stroke:var(--red);stroke-width:.06}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.15}}
+.flash{animation:pulse .5s ease 3}
+@keyframes tin{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.plan .tok.new{transform-box:fill-box;transform-origin:center;animation:tin .28s ease-out}
+@keyframes vfade{0%{opacity:0}100%{opacity:1}}
+@keyframes kpop{0%{transform:scale(.6)}55%{transform:scale(1.25)}100%{transform:scale(1)}}
+.plan.won .tv{animation:vfade .9s ease-out}
+.plan.won .pk{transform-box:fill-box;transform-origin:center;animation:kpop .6s .25s ease-out both}
+
+/* accusation, win */
+.win{margin:28px 0 0;border-left:3px solid var(--ink);padding:4px 0 4px 20px}
+.win[hidden],.acc[hidden],.accp[hidden],.accl[hidden],.view[hidden],.go[hidden]{display:none}
+@keyframes up{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+.win:not([hidden]),.coach.win{animation:up .45s ease-out}
+.win h2{font-family:var(--sans);font-size:22px;font-weight:700;margin:0 0 6px;letter-spacing:-.01em}
+.win p{font-family:var(--serif);font-size:20px;line-height:1.6;margin:0 0 16px}
+.win button{min-height:44px;padding:0 20px;border-radius:22px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:500}
+.win button+button{background:none;color:var(--ink);border:1px solid var(--ink);margin-left:8px}
+.acc{margin:22px auto 0;max-width:560px}
+.accb{width:100%;min-height:50px;border-radius:25px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+.accb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.accb:disabled{background:var(--tint);color:var(--ink2);cursor:default}
+.accp{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:16px}
+.accq{margin:0 0 12px;font-size:15px;font-weight:600}
+.accl{display:flex;flex-wrap:wrap;gap:8px}
+.accl button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 6px;border:1px solid var(--line);border-radius:22px;background:var(--bg);font-size:15px;font-weight:500;color:var(--ink)}
+.accl button .ad{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:600}
+.accl button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.accl button:disabled{opacity:.45;cursor:default}.accl button small{font-size:12px;color:var(--ink2);font-weight:400}
+.acca{display:flex;gap:8px;margin-top:16px}
+.acca button{min-height:44px;padding:0 20px;border-radius:22px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:500}
+.acca button:disabled{background:var(--tint);color:var(--ink2)}
+.acca button+button{background:none;color:var(--ink);border:1px solid var(--line)}
+
+/* statements */
+.sec{font-family:var(--sans);font-size:24px;font-weight:700;letter-spacing:-.015em;margin:48px 0 8px}
+.clues{list-style:none;margin:0;padding:0}
+.clues li{display:flex;gap:14px;align-items:flex-start;padding:18px 0;border-bottom:1px solid var(--rule);cursor:pointer}
+.clues li.auto b::after{content:'✓';margin-left:6px;color:var(--ink2);font-weight:600}
+.clues li.hot .disc{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.clues li.miss b::after{content:'✗ not true yet';margin-left:8px;color:var(--red);font-weight:500;font-size:13px}
+:lang(de) .clues li.miss b::after{content:'✗ stimmt noch nicht'}
+.disc{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;font-weight:600;margin-top:2px}
+.disc.vic{background:var(--redt);border:1.5px dashed var(--red)}
+.clues b{display:block;font-size:14px;font-weight:500}
+.say{display:block;font-family:var(--serif);font-size:20px;line-height:1.5;margin-top:2px}
+q.say{quotes:'“' '”'}
+:lang(de) q.say,:lang(de) .steps q{quotes:'„' '“'}
+
+/* cases */
+.vh{font-family:var(--sans);font-weight:700;font-size:clamp(30px,6vw,42px);line-height:1.15;letter-spacing:-.02em;margin:32px 0 0}
+.clist{list-style:none;margin:24px 0 32px;padding:0;border-top:1px solid var(--rule)}
+.clist button{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;padding:18px 0;border-bottom:1px solid var(--rule)}
+.clist .cn{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--tint);font-size:14px;font-weight:600}
+.clist .ok .cn{background:var(--ink);color:var(--bg)}
+.clist b{display:block;font-family:var(--serif);font-size:20px;font-weight:700;line-height:1.25}
+.clist small{display:block;font-size:14px;color:var(--ink2);margin-top:2px}
+.clist .st{font-size:13px;font-weight:500;color:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:3px 10px;white-space:nowrap}
+.clist .ok .st{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.clist .cur .cn{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.clist .ph{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:22px 0 8px;border-bottom:1px solid var(--rule)}.clist .ph:first-child{padding-top:6px}.clist .ph h2{margin:0;font-family:var(--sans);font-size:15px;font-weight:600}.clist .ph small{font-size:13px;color:var(--ink2)}.clist .pb{padding:10px 0 4px;font-size:15px;color:var(--ink2);border:0}
+
+/* guide */
+.band{background:var(--tint);margin-inline:calc(50% - 50vw);padding-inline:calc(50vw - 50%)}
+.hero{display:grid;gap:8px 40px;align-items:center;padding:28px 0 8px}
+@media(min-width:700px){.hero{grid-template-columns:minmax(0,300px) minmax(0,1fr);padding-top:44px}}
+.demo{width:min(240px,62vw);height:auto;display:block;margin:0 auto}
+@media(min-width:700px){.demo{width:100%}}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(44px,11vw,64px);line-height:1;letter-spacing:-.02em;margin:18px 0 0}
+.htag{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--ink2);margin:6px 0 0}
+.hpitch{font-family:var(--serif);font-size:21px;line-height:1.4;margin:18px 0 0}
+.hcta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:22px}
+.hcta .go{margin:0}
+@media(max-width:699px){.hhow{display:none}}
+.hhow{min-height:46px;padding:0 4px;font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.go{display:inline-flex;align-items:center;gap:8px;min-height:46px;margin:28px 0;padding:0 22px;border-radius:24px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:500}
+.go svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#go{margin-top:32px}
+.dm-t0,.dm-t1,.dm-t2,.dm-t3{opacity:1}.dm-r{opacity:1}.dm-kr{opacity:1}
+@media (prefers-reduced-motion:no-preference){
+.dm-t0{animation:dt0 8s infinite}.dm-t1{animation:dt1 8s infinite}.dm-t2{animation:dt2 8s infinite}.dm-t3{animation:dt3 8s infinite}
+.dm-r,.dm-kr{animation:dr 8s infinite}}
+@keyframes dt0{0%,8%{opacity:0}12%,92%{opacity:1}97%,100%{opacity:0}}
+@keyframes dt1{0%,22%{opacity:0}26%,92%{opacity:1}97%,100%{opacity:0}}
+@keyframes dt2{0%,36%{opacity:0}40%,92%{opacity:1}97%,100%{opacity:0}}
+@keyframes dt3{0%,50%{opacity:0}54%,92%{opacity:1}97%,100%{opacity:0}}
+@keyframes dr{0%,64%{opacity:0}70%,92%{opacity:1}97%,100%{opacity:0}}
+.intro{padding-block:44px 48px;margin-top:24px}
+.intro h2{font-family:var(--serif);font-weight:700;font-size:clamp(30px,6.5vw,44px);line-height:1.1;letter-spacing:-.015em;margin:0}
+.intro .sub{margin-top:12px}
+.goal{display:flex;gap:12px;align-items:flex-start;margin:22px 0 0;padding:16px 18px;border-left:3px solid var(--red);background:var(--bg);border-radius:0 12px 12px 0;font-family:var(--serif);font-size:18px;line-height:1.5}
+.goal svg{flex:none;width:22px;height:22px;margin-top:2px;fill:none;stroke:var(--red);stroke-width:1.8}
+.goal b{font-family:var(--sans);font-weight:600}
+.steps{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:22px}
+.steps li{display:grid;grid-template-columns:118px minmax(0,1fr);gap:18px;align-items:center;align-content:start}
+.mini{width:118px;height:118px;display:block}
+.steps b{display:block;font-size:17px;font-weight:600;margin-bottom:2px}
+.steps .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;margin-right:8px;vertical-align:2px}
+.steps p{margin:0;font-family:var(--serif);font-size:17px;line-height:1.5}
+.steps q{font-style:italic}
+@media(min-width:640px){.steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.steps li{grid-template-columns:1fr;align-items:start}.mini{width:100%;height:auto;max-width:190px}}
+.howto{padding-block:44px 48px}
+.howto h2{display:flex;align-items:center;gap:10px;font-family:var(--sans);font-size:20px;font-weight:700;letter-spacing:-.01em;margin:0 0 14px}
+.howto h2 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rl{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.rl li{display:flex;gap:12px;align-items:flex-start;font-family:var(--serif);font-size:18px;line-height:1.5}
+.rl .n{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font:600 12px/1 var(--sans);margin-top:3px}
+.ctl{list-style:none;margin:18px 0 0;padding:16px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:640px){.ctl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ctl li{display:flex;gap:10px;align-items:center;background:var(--tint);border-radius:10px;padding:10px}
+.ctl svg{flex:none;width:40px;height:40px}
+.ctl b{display:block;font-size:14px;font-weight:600;line-height:1.3}
+.ctl li span span{display:block;font-size:13px;line-height:1.35;color:var(--ink2);margin-top:1px}
+@media(max-width:639px){.ctl li{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}.ctl svg{width:34px;height:34px}}
+.ctl .nb{fill:none;stroke:var(--ink);stroke-width:.12}.ctl .nd{stroke:var(--grid);stroke-width:.04;stroke-dasharray:.08 .08}.ctl .np{fill:var(--ink)}.ctl .ng{opacity:.4}.ctl .nk{fill:var(--block)}
+.ctl .nc{fill:none;stroke:var(--ink);stroke-width:.13;stroke-linecap:round;stroke-linejoin:round}.ctl .nx{stroke:var(--ink2);stroke-width:.1;stroke-linecap:round}.ctl .nr{stroke:var(--red);stroke-width:.11;stroke-linecap:round}.ctl .nring{fill:none;stroke:var(--ink);stroke-width:.06;stroke-dasharray:.12 .08}
+.tut{padding-block:44px 48px}
+.tut h2{font-family:var(--serif);font-weight:700;font-size:clamp(26px,5vw,32px);line-height:1.15;margin:0}
+.coach{margin:20px 0 16px;border-left:3px solid var(--ink);padding:2px 0 2px 16px;font-size:16px;line-height:1.5;min-height:3em}
+.coach.win{border-color:var(--red)}
+.coach b,.coach strong{font-weight:600}
+.tacc{margin:0 0 18px}
+#tboard{display:block;width:100%;max-width:300px;margin:0 auto;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#ttray{max-width:300px;margin:14px auto 0}
+#tclues{margin-top:16px}
+.tbtns{display:flex;gap:8px;margin-top:16px}
+.tbtns button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;font-size:14px;font-weight:500;background:var(--bg)}
+.tbtns svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tut .go{margin-top:20px}
+
+/* tab bar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;background:var(--bg);border-top:1px solid var(--rule);padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px))}
+.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;font-size:13px;font-weight:500;color:var(--ink2);border-radius:12px}
+.tabbar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button[aria-current=page]{color:var(--ink)}
+.tabbar button[aria-current=page] svg{stroke-width:2.1}
+</style>
+</head>
+<body>
+<header class="top"><div class="col"><span class="brand">Whodoku<i data-t="tag">room for murder</i></span><div class="tops"><div class="lang" role="group" aria-label="Language / Sprache"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><button data-l="en" aria-pressed="true" lang="en" title="English">EN</button><button data-l="de" aria-pressed="false" lang="de" title="Deutsch">DE</button></div><span class="sep" aria-hidden="true"></span><button id="theme" class="thm" aria-label="Switch to dark mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></button></div></div></header>
+
+<main class="col">
+<section class="view" id="v-guide" hidden aria-label="Guide">
+  <section class="hero" aria-labelledby="hname">
+    <svg class="demo plan" id="demo" role="img" data-a="demoA" aria-label="Animated example"></svg>
+    <div class="htx">
+      <h1 id="hname">Whodoku</h1>
+      <p class="htag" data-t="tag">room for murder</p>
+      <p class="hpitch" data-t="pitch"></p>
+      <div class="hcta"><button class="go" id="hplay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span data-t="hplay"></span></button><button class="hhow" id="hhow" data-t="hhow"></button></div>
+    </div>
+  </section>
+  <section class="intro band" aria-labelledby="ititle">
+    <h2 id="ititle" data-t="i_h"></h2>
+    <p class="sub" data-t="i_sub"></p>
+    <p class="goal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9"/></svg><span data-h="goal"></span></p>
+    <ol class="steps">
+      <li><svg class="plan mini" id="m1" role="img" data-a="m1a"></svg><div><b><span class="n">1</span><span data-t="s1h"></span></b><p data-t="s1p"></p></div></li>
+      <li><svg class="plan mini" id="m2" role="img" data-a="m2a"></svg><div><b><span class="n">2</span><span data-t="s2h"></span></b><p data-h="s2p"></p></div></li>
+      <li><svg class="plan mini" id="m3" role="img" data-a="m3a"></svg><div><b><span class="n">3</span><span data-t="s3h"></span></b><p data-t="s3p"></p></div></li>
+    </ol>
+  </section>
+  <section class="howto" aria-labelledby="htp">
+    <h2 id="htp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8.5 7.5h7"/></svg><span data-t="htp"></span></h2>
+    <ol class="rl">
+      <li><span class="n" aria-hidden="true">1</span><span data-h="r1"></span></li>
+      <li><span class="n" aria-hidden="true">2</span><span data-t="r2"></span></li>
+      <li><span class="n" aria-hidden="true">3</span><span data-t="r3"></span></li>
+      <li><span class="n" aria-hidden="true">4</span><span data-t="r4"></span></li>
+    </ol>
+    <ul class="ctl">
+      <li><svg viewBox="0 0 2.24 2.24" aria-hidden="true"><circle cx=".42" cy="1.12" r=".3" class="np ng"/><circle cx="1.12" cy="1.12" r=".3" class="np"/><circle cx="1.12" cy="1.12" r=".44" class="nring"/><circle cx="1.82" cy="1.12" r=".3" class="np ng"/></svg><span><b data-t="n1h"></b><span data-t="n1p"></span></span></li>
+      <li><svg viewBox="-.12 -.12 2.24 2.24" aria-hidden="true"><rect width="2" height="2" class="nb"/><path d="M1 0V2M0 1H2" class="nd"/><circle cx="1.5" cy=".5" r=".3" class="np"/></svg><span><b data-t="n2h"></b><span data-t="n2p"></span></span></li>
+      <li><svg viewBox="-.12 -.12 2.24 2.24" aria-hidden="true"><rect width="2" height="2" class="nb"/><path d="M1 0V2M0 1H2" class="nd"/><path d="M.35 .35L.65 .65M.65 .35L.35 .65M1.35 1.35L1.65 1.65M1.65 1.35L1.35 1.65M.35 1.35L.65 1.65M.65 1.35L.35 1.65" class="nx"/></svg><span><b data-t="n3h"></b><span data-t="n3p"></span></span></li>
+      <li><svg viewBox="-.12 -.12 2.24 2.24" aria-hidden="true"><rect x="1" y="0" width="1" height="1" class="nk"/><rect width="2" height="2" class="nb"/><path d="M1 0V2M0 1H2" class="nd"/><circle cx=".5" cy="1.5" r=".3" class="np"/></svg><span><b data-t="n4h"></b><span data-t="n4p"></span></span></li>
+      <li><svg viewBox="0 0 2.24 2.24" aria-hidden="true"><circle cx=".55" cy="1.12" r=".42" class="np"/><path d="M1.2 1.12l.28 .28.56-.6" class="nc"/></svg><span><b data-t="n5h"></b><span data-t="n5p"></span></span></li>
+      <li><svg viewBox="0 0 2.24 2.24" aria-hidden="true"><circle cx=".6" cy="1.12" r=".42" class="np ng"/><path d="M1.3 .82l.6 .6M1.9 .82l-.6 .6" class="nr"/></svg><span><b data-t="n6h"></b><span data-t="n6p"></span></span></li>
+    </ul>
+  </section>
+  <section class="tut band" aria-labelledby="tuth">
+    <h2 id="tuth" data-t="tutH"></h2>
+    <p class="sub" data-t="tutSub"></p>
+    <p class="coach" id="coach" aria-live="polite"></p>
+    <div class="accl tacc" id="tacc" hidden></div>
+    <svg id="tboard" class="plan" role="img" data-a="tboardA"></svg>
+    <div class="tray" id="ttray" role="group" data-a="trayA"></div>
+    <ul class="clues" id="tclues"></ul>
+    <div class="tbtns"><button id="thint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.6V16h6v-.1c0-.6.3-1.2.8-1.6A6.5 6.5 0 0 0 12 2.5z"/></svg><span data-t="hint"></span></button><button id="treset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7"/><path d="M4 4v4.5h4.5"/></svg><span data-t="tReset"></span></button></div>
+    <button class="go" id="tgo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span data-t="tGo"></span></button>
+  </section>
+  <button class="go" id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span id="golbl"></span></button>
+</section>
+
+<section class="view" id="v-cases" hidden aria-labelledby="clh">
+  <h1 class="vh" id="clh" data-t="casesH"></h1>
+  <p class="sub" id="clsub"></p>
+  <ul class="clist" id="clist"></ul>
+</section>
+
+<div class="view" id="v-play">
+<article aria-labelledby="ctitle">
+  <div class="chead"><button id="cprev" class="cnav" data-a="prevCase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="ctitle"></h1><button id="cnext" class="cnav" data-a="nextCase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="story"><p class="sub" id="cblurb"></p></div>
+  <div class="pgrid"><div class="pmain">
+  <figure>
+    <svg id="board" class="plan" role="img" data-a="boardA"></svg>
+    <div class="bar" role="toolbar" data-a="toolsA">
+      <div class="tray" id="tray" role="group" data-a="trayA"></div>
+      <div class="acts"><button id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span data-t="undo"></span></button><button id="redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span data-t="redo"></span></button><button id="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-t="check"></span></button><button id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.6V16h6v-.1c0-.6.3-1.2.8-1.6A6.5 6.5 0 0 0 12 2.5z"/></svg><span data-t="hint"></span></button><button id="clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17M9 6.5V4h6v2.5M6 6.5l1 13.5h10l1-13.5"/></svg><span data-t="clear"></span></button></div>
+    </div>
+    <figcaption id="status" aria-live="polite"></figcaption>
+  </figure>
+  <div class="acc" id="acc">
+    <button id="accBtn" class="accb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span data-t="accuse"></span></button>
+    <div id="accPick" class="accp" hidden>
+      <p class="accq" data-t="accQ"></p>
+      <div id="accList" class="accl"></div>
+      <div class="acca"><button id="accGo" disabled></button><button id="accX" data-t="cancel"></button></div>
+    </div>
+  </div>
+  <div class="win" id="win" hidden>
+    <h2 data-t="win_h"></h2>
+    <p id="wintext"></p>
+    <button id="next" data-t="next"></button><button id="stay" data-t="stay"></button>
+  </div>
+  </div><div class="pside">
+  <h2 class="sec" data-t="st_h"></h2>
+  <ul class="clues" id="clues"></ul>
+  </div></div>
+</article>
+</div>
+</main>
+
+<nav class="tabbar" id="tabbar" aria-label="Sections">
+  <button data-v="play"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M12 3.5V13M12 13H20.5M3.5 15H8"/></svg><span data-t="nPlay"></span></button>
+  <button data-v="cases"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="17" height="13" rx="2"/><path d="M6.5 4.5h11"/><path d="M8.5 12h7"/></svg><span data-t="nCases"></span></button>
+  <button data-v="guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8.5 7.5h7"/></svg><span data-t="nGuide"></span></button>
+</nav>
+
+<script src="engine.js"></script>
+<script src="packs/classic.js"></script>
+<script>
+{
+const E = window.WHODOKU;
+/* ---------- Case packs ----------
+   Each file in packs/ registers one pack: window.WHODOKU_PACKS.push({...}).
+   Progress is saved under pack.id + '/' + case.id, so new packs never break old saves. */
+const PACKS = (window.WHODOKU_PACKS || []).filter(p => p && p.cases && p.cases.length).sort((a,b) => (a.order||0) - (b.order||0));
+const D = PACKS.flatMap(p => p.cases.map(c => Object.assign({}, c, {pack: p})));
+if(!D.length) document.body.insertAdjacentHTML('afterbegin','<p style="padding:24px">No cases found. Check that packs/classic.js and engine.js are next to index.html.</p>');
+const caseKey = i => D[i].pack.id + '/' + D[i].id;
+const SYM = {"piano": "<path class=\"a\" d=\"M.18 .26H.82V.42C.82 .53 .71 .56 .67 .65C.62 .77 .6 .88 .44 .88H.25C.21 .88 .18 .85 .18 .81Z\"/><path class=\"d\" d=\"M.24 .32H.76V.41C.76 .49 .67 .52 .62 .62C.58 .72 .56 .82 .44 .82H.27C.25 .82 .24 .81 .24 .79Z\"/><path d=\"M.28 .36L.58 .76\" stroke-width=\".018\"/><rect class=\"b\" x=\".18\" y=\".14\" width=\".64\" height=\".12\" rx=\".015\"/><path d=\"M.27 .14V.26M.36 .14V.26M.45 .14V.26M.54 .14V.26M.63 .14V.26M.72 .14V.26\"/><rect class=\"c\" x=\"0.25\" y=\".14\" width=\".04\" height=\".07\"/><rect class=\"c\" x=\"0.34\" y=\".14\" width=\".04\" height=\".07\"/><rect class=\"c\" x=\"0.52\" y=\".14\" width=\".04\" height=\".07\"/><rect class=\"c\" x=\"0.61\" y=\".14\" width=\".04\" height=\".07\"/><rect class=\"c\" x=\"0.7\" y=\".14\" width=\".04\" height=\".07\"/>", "bed": "<rect class=\"a\" x=\".24\" y=\".12\" width=\".52\" height=\".76\" rx=\".05\"/><rect class=\"b\" x=\".31\" y=\".18\" width=\".38\" height=\".13\" rx=\".045\"/><path class=\"d\" d=\"M.24 .4H.76V.83Q.76 .88 .71 .88H.29Q.24 .88 .24 .83Z\"/><path class=\"b\" d=\"M.58 .4L.76 .55V.4Z\"/>", "bath": "<rect class=\"a\" x=\".2\" y=\".12\" width=\".6\" height=\".76\" rx=\".1\"/><rect class=\"b\" x=\".27\" y=\".2\" width=\".46\" height=\".61\" rx=\".2\"/><circle class=\"c\" cx=\".5\" cy=\".29\" r=\".028\"/><rect class=\"d\" x=\".44\" y=\".1\" width=\".12\" height=\".06\" rx=\".02\"/>", "books": "<rect class=\"a\" x=\".1\" y=\".34\" width=\".8\" height=\".32\" rx=\".025\"/><rect class=\"d\" x=\"0.15\" y=\".39\" width=\"0.07\" height=\".22\" stroke=\"none\"/><rect class=\"c\" x=\"0.23\" y=\".39\" width=\"0.05\" height=\".22\" stroke=\"none\"/><rect class=\"d\" x=\"0.29\" y=\".39\" width=\"0.08\" height=\".22\" stroke=\"none\"/><rect class=\"b\" x=\"0.38\" y=\".39\" width=\"0.06\" height=\".22\" stroke=\"none\"/><rect class=\"d\" x=\"0.45\" y=\".39\" width=\"0.07\" height=\".22\" stroke=\"none\"/><rect class=\"c\" x=\"0.53\" y=\".39\" width=\"0.05\" height=\".22\" stroke=\"none\"/><rect class=\"d\" x=\"0.59\" y=\".39\" width=\"0.08\" height=\".22\" stroke=\"none\"/><rect class=\"b\" x=\"0.68\" y=\".39\" width=\"0.06\" height=\".22\" stroke=\"none\"/><rect class=\"d\" x=\"0.75\" y=\".39\" width=\"0.09\" height=\".22\" stroke=\"none\"/><rect x=\".1\" y=\".34\" width=\".8\" height=\".32\" rx=\".025\"/>", "stove": "<rect class=\"a\" x=\".16\" y=\".14\" width=\".68\" height=\".72\" rx=\".05\"/><circle class=\"b\" cx=\".35\" cy=\".34\" r=\".11\"/><circle cx=\".35\" cy=\".34\" r=\".05\"/><circle class=\"b\" cx=\".65\" cy=\".34\" r=\".08\"/><circle cx=\".65\" cy=\".34\" r=\".035\"/><circle class=\"b\" cx=\".35\" cy=\".61\" r=\".08\"/><circle cx=\".35\" cy=\".61\" r=\".035\"/><circle class=\"b\" cx=\".65\" cy=\".61\" r=\".11\"/><circle cx=\".65\" cy=\".61\" r=\".05\"/><circle class=\"c\" cx=\"0.3\" cy=\".8\" r=\".022\"/><circle class=\"c\" cx=\"0.43\" cy=\".8\" r=\".022\"/><circle class=\"c\" cx=\"0.57\" cy=\".8\" r=\".022\"/><circle class=\"c\" cx=\"0.7\" cy=\".8\" r=\".022\"/>", "sofa": "<rect class=\"a\" x=\".1\" y=\".24\" width=\".8\" height=\".52\" rx=\".06\"/><rect class=\"d\" x=\".1\" y=\".24\" width=\".8\" height=\".13\" rx=\".06\"/><rect class=\"d\" x=\".1\" y=\".24\" width=\".12\" height=\".52\" rx=\".06\"/><rect class=\"d\" x=\".78\" y=\".24\" width=\".12\" height=\".52\" rx=\".06\"/><rect class=\"b\" x=\".23\" y=\".38\" width=\".265\" height=\".36\" rx=\".04\"/><rect class=\"b\" x=\".505\" y=\".38\" width=\".265\" height=\".36\" rx=\".04\"/>", "table": "<g transform=\"rotate(0 .5 .5)\"><rect class=\"a\" x=\".39\" y=\".08\" width=\".22\" height=\".15\" rx=\".045\"/><path d=\"M.42 .095H.58\" stroke-width=\".05\"/></g><g transform=\"rotate(90 .5 .5)\"><rect class=\"a\" x=\".39\" y=\".08\" width=\".22\" height=\".15\" rx=\".045\"/><path d=\"M.42 .095H.58\" stroke-width=\".05\"/></g><g transform=\"rotate(180 .5 .5)\"><rect class=\"a\" x=\".39\" y=\".08\" width=\".22\" height=\".15\" rx=\".045\"/><path d=\"M.42 .095H.58\" stroke-width=\".05\"/></g><g transform=\"rotate(270 .5 .5)\"><rect class=\"a\" x=\".39\" y=\".08\" width=\".22\" height=\".15\" rx=\".045\"/><path d=\"M.42 .095H.58\" stroke-width=\".05\"/></g><circle class=\"d\" cx=\".5\" cy=\".5\" r=\".22\"/><circle class=\"b\" cx=\".5\" cy=\".5\" r=\".15\"/><circle class=\"c\" cx=\".5\" cy=\".5\" r=\".035\"/>", "desk": "<rect class=\"a\" x=\".1\" y=\".16\" width=\".8\" height=\".36\" rx=\".03\"/><rect class=\"b\" x=\".38\" y=\".22\" width=\".26\" height=\".19\" rx=\".02\"/><path d=\"M.38 .34H.64\"/><circle class=\"d\" cx=\".2\" cy=\".28\" r=\".06\"/><circle class=\"c\" cx=\".2\" cy=\".28\" r=\".02\"/><rect class=\"b\" x=\".71\" y=\".23\" width=\".12\" height=\".16\" rx=\".01\" transform=\"rotate(8 .77 .31)\"/><circle class=\"d\" cx=\".5\" cy=\".7\" r=\".13\"/><path d=\"M.38 .79Q.5 .9 .62 .79\" stroke-width=\".05\"/>", "chair": "<rect class=\"d\" x=\".18\" y=\".16\" width=\".64\" height=\".7\" rx=\".13\"/><rect class=\"b\" x=\".31\" y=\".33\" width=\".38\" height=\".45\" rx=\".08\"/><path d=\"M.36 .24H.64\" stroke-width=\".05\"/>", "rug": "<rect class=\"a\" x=\".17\" y=\".2\" width=\".66\" height=\".6\" rx=\".03\"/><rect class=\"b\" x=\".26\" y=\".29\" width=\".48\" height=\".42\" rx=\".02\"/><path class=\"d\" d=\"M.38 .5L.5 .39L.62 .5L.5 .61Z\"/><path d=\"M.17 .27H.1M.17 .39H.1M.17 .51H.1M.17 .63H.1M.17 .75H.1M.83 .27H.9M.83 .39H.9M.83 .51H.9M.83 .63H.9M.83 .75H.9\" stroke-width=\".02\"/>"};
+const FIG = '<circle cx=".5" cy=".2" r=".085"/><path d="M.44 .31L.27 .42L.3 .47L.44 .39L.42 .6L.31 .85L.37 .88L.5 .65L.63 .88L.69 .85L.58 .6L.56 .39L.7 .47L.73 .42L.56 .31Z"/>';
+const FIGSVG = `<svg viewBox="0 0 1 1" aria-hidden="true">${FIG}</svg>`;
+const icon = t => `<svg class="ic fu" viewBox="0 0 1 1" aria-hidden="true">${SYM[t]}</svg>`;
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const FN = {chair:'armchair',sofa:'sofa',bed:'bed',rug:'rug',table:'table',piano:'piano',stove:'stove',desk:'desk',books:'bookcase',bath:'bathtub'};
+const AN = t => /^[aeiou]/.test(FN[t]) ? 'an' : 'a';
+// German: [article nominative, article dative, noun, indefinite dative]
+const FDE = {chair:['der','dem','Sessel','einem'],sofa:['das','dem','Sofa','einem'],bed:['das','dem','Bett','einem'],rug:['der','dem','Teppich','einem'],table:['der','dem','Tisch','einem'],piano:['der','dem','Flügel','einem'],stove:['der','dem','Herd','einem'],desk:['der','dem','Schreibtisch','einem'],books:['das','dem','Bücherregal','einem'],bath:['die','der','Badewanne','einer']};
+const ROOM = {
+  kitchen:{en:'kitchen',de:'Küche',deIn:'in der Küche'}, dining:{en:'dining room',de:'Esszimmer',deIn:'im Esszimmer'},
+  lounge:{en:'lounge',de:'Salon',deIn:'im Salon'}, study:{en:'study',de:'Büro',deIn:'im Büro'},
+  library:{en:'library',de:'Bibliothek',deIn:'in der Bibliothek'}, bedroom:{en:'bedroom',de:'Schlafzimmer',deIn:'im Schlafzimmer'},
+  bath:{en:'bathroom',de:'Bad',deIn:'im Bad'}, hall:{en:'hall',de:'Flur',deIn:'im Flur'}, music:{en:'music room',de:'Musikzimmer',deIn:'im Musikzimmer'}};
+const DIFF_DE = {Easy:'Leicht', Medium:'Mittel', Hard:'Schwer'};
+const ZU = {2:'zu zweit',3:'zu dritt',4:'zu viert',5:'zu fünft'};
+const pl = (n, one, many) => n===1 ? one : many;
+const cap = h => h.charAt(0).toUpperCase() + h.slice(1);
+const ord = n => n + (['th','st','nd','rd'][(n%100>10 && n%100<14) ? 0 : (n%10<4 ? n%10 : 0)]);
+let L = 'en';
+const rname = r => L==='de' ? ROOM[r].de : ROOM[r].en;
+const rin = r => L==='de' ? ROOM[r].deIn : 'in the ' + ROOM[r].en;
+const T = {
+ en:{
+  doc:'Whodoku: room for murder', tag:'room for murder', toDark:'Switch to dark mode', toLight:'Switch to light mode',
+  pitch:'Place everyone in the house, one per row and column. Then accuse the killer.', hplay:'Play the practice case', hhow:'How it works',
+  i_h:'How it works', i_sub:'A murder-mystery logic puzzle in three steps.', goal:'<b>Your goal:</b> accuse the killer. Placing everyone is how you work out who it is.',
+  s1h:'Read the statements', s1p:'Each suspect tells you one thing about where they were: a room, a piece of furniture, or someone else.',
+  s2h:'Place everyone', s2p:'Put every person on the plan, the victim too: exactly one per row and one per column. Every statement must be true, like Ada’s <q>I was in the hall.</q>',
+  s3h:'Accuse the killer', s3p:'The only other person in the victim’s room did it. Here, that’s Ben. Accuse them as soon as you’re sure.',
+  demoA:'Animated example: three people and the victim are placed, and the victim’s room turns red', m1a:'Example: the house with its rooms and furniture', m2a:'Example: everyone placed, one per row and column', m3a:'Example: the victim’s room shared only with Ben',
+  htp:'How to play',
+  r1:'<b>Your goal:</b> accuse the killer. The killer is the only other person in the victim’s room.',
+  r2:'To find them, place everyone on the plan, the victim too. There is exactly one person in every row and every column.',
+  r3:'Every statement is true. People can sit or stand on armchairs, sofas, beds and rugs, but not on the grey squares. “Next to” means directly left, right, above or below, in the same room.',
+  r4:'Accuse as soon as you’re sure, even before everyone is placed. The fewer you needed, the better. A wrong accusation clears that suspect.',
+  n1h:'Pick someone', n1p:'Tap a face under the plan', n2h:'Place', n2p:'Tap a square; tap again to remove', n3h:'Cross out', n3p:'Pick ✕, then tap or swipe squares', n4h:'Grey squares', n4p:'Nobody can stand there', n5h:'Ticks', n5p:'A statement ticks itself once it’s true', n6h:'Wrong guess', n6p:'Place one more person right, then accuse again',
+  tutH:'Try it yourself', tutSub:'Work out who killed Mr Gray, then accuse them.', tReset:'Start over', tGo:'Start case 1', tVic:'Mr Gray', tVicD:'Mr Gray',
+  c1:'Tap a face under the plan to pick someone, then tap a square to place them.', c2:'One person in every row and every column. The statements tell you where.', c3:'Good. A statement ticks itself once it’s true. Keep going.', c4:'Everyone is placed, but something doesn’t fit yet. Look for a red ring or a statement without a tick.',
+  tAccQ:'Everyone is in place. Who did it? Tap the suspect.', tAccNo:(n,v)=>`Not ${n}. Look again at who shares the room with ${v}.`, cWin:(k,v)=>`<b>Case closed!</b> ${k} was the only one in the room with ${v}. You’re ready for the real cases.`,
+  go:'Start the first case', goCont:'Continue playing', nPlay:'Play', nCases:'Cases', nGuide:'Guide', casesH:'Cases',
+  packCount:(d,n)=>`${d} of ${n} solved`, stNew:'New', stProg:'In progress', stDone:'Solved', playing:'Playing now', prog:(a,b)=>`${a} of ${b} cases solved`, meta:(d,s)=>`${d} · ${s} suspects`,
+  prevCase:'Previous case', nextCase:'Next case', boardA:'Floor plan', tboardA:'Practice floor plan', toolsA:'Tools', trayA:'Pick a person or the cross',
+  undo:'Undo', redo:'Redo', check:'Check', hint:'Hint', clear:'Clear', xs:'Cross', vicS:'Victim', placedA:'placed',
+  st_h:'Statements', vicLab:'the victim', vicT:'The victim. Place them on the plan too.', police:'Police report',
+  accuse:'Accuse a suspect', accQ:'Who did it?', accGo:n=>`Accuse ${n}`, accPick:'Pick a suspect', cancel:'Cancel', accLock:'Place one more person right to accuse again', cleared:'cleared',
+  accNo:n=>`Not ${n}. ${n} is cleared. Place one more person correctly, then accuse again.`,
+  accScore:(r,n,w)=>` You named the killer ${r>=n ? 'with everyone placed' : `with ${r} of ${n} people placed`}${w ? `, after ${w} wrong ${pl(w,'guess','guesses')}` : ', on the first try'}.`,
+  win_h:'Case closed', next:'Next case', stay:'Close', win:(k,r,v)=>`${k} was the only one ${rin(r)} with ${v}.`, winH:h=>h?` Solved with ${h} ${pl(h,'hint','hints')}.`:' No hints needed.',
+  solvedS:(k,v)=>`Solved. ${k} was alone with ${v}.`, planDone:'Everyone is in place. Now accuse the killer.',
+  placed:(a,b)=>`${a} of ${b} placed`, hintsUsed:h=>` · ${h} ${pl(h,'hint','hints')} used`,
+  rowTwo:r=>`The ${ord(r)} row from the top has two people.`, colTwo:c=>`The ${ord(c)} column from the left has two people.`,
+  killBad:'Everyone is placed, but the victim must share a room with exactly one other person.',
+  allFit:(l,n)=>`Everyone is placed, but ${l} ${n>1?'aren’t':'isn’t'} true yet.`, hSay:(l,n)=>`what ${l} ${n>1?'say':'says'}`, policeSay:'the police report',
+  blocked:t=>`Nobody can stand on the ${icon(t)}<strong>${FN[t]}</strong>.`, cleared2:'Plan cleared. Undo brings it back.',
+  bad:n=>`<strong>${n}</strong> ${pl(n,'mark is','marks are')} wrong. ${pl(n,'It’s','They’re')} flashing.`, ok:'Nothing wrong so far.',
+  hLook:n=>`Look at <strong>${n}</strong>.`, hWhy:s=>` Check ${s}: only one square is left.`, hFree:' Only one square is still free for them.', hRC:'the rows and columns already taken', hKill:'the killer rule',
+  hLine:(n,k,r)=>`The ${ord(r)} ${k==='row'?'row from the top':'column from the left'} still needs someone, and only <strong>${n}</strong> can go there.`,
+  hSpot:(n,ri,r,c)=>`<strong>${n}</strong> goes ${ri}: ${ord(r)} row from the top, ${ord(c)} column from the left.`,
+  hMany:(n,k)=>`Look at <strong>${n}</strong>. ${k} squares are still possible. Try each one against the statements.`,
+  hWrongP:n=>`<strong>${n}</strong> is in the wrong place.`, hWrongX:'One of your crosses is on a square where someone was.', hCheck:' Tap Check to see it.', hAcc:'Everyone is placed. Who else is in the victim’s room?',
+  clue:{
+   room:c=>`I was ${rin(c.r)}.`, notRoom:c=>`I wasn’t ${rin(c.r)}.`,
+   on:c=>({chair:'I was sitting in an armchair.', sofa:'I was sitting on a sofa.', bed:'I was lying on a bed.', rug:'I was standing on a rug.'})[c.t].replace(FN[c.t], icon(c.t)+FN[c.t]),
+   floor:()=>'I was standing on the bare floor, not on any furniture.', beside:c=>`I was right next to ${AN(c.t)} ${icon(c.t)}${FN[c.t]}.`,
+   edge:c=>({top:'I was in the top row.', bottom:'I was in the bottom row.', left:'I was in the leftmost column.', right:'I was in the rightmost column.'})[c.e],
+   with:c=>`I was in the same room as ${c.qn}.`, notWith:c=>`I wasn’t in the same room as ${c.qn}.`,
+   above:c=>`I was in a row higher up than ${c.qn}.`, below:c=>`I was in a row further down than ${c.qn}.`, leftOf:c=>`I was in a column further left than ${c.qn}.`, rightOf:c=>`I was in a column further right than ${c.qn}.`,
+   alone:()=>'I was alone in my room.', count:c=>`There were ${c.n} of us in my room, me included.`},
+  vclue:{ room:c=>`The body was found ${rin(c.r)}.`, on:c=>`The body was found ${c.t==='chair'?'in':'on'} ${AN(c.t)} ${icon(c.t)}${FN[c.t]}.`, beside:c=>`The body was found right next to ${AN(c.t)} ${icon(c.t)}${FN[c.t]}.`}
+ },
+ de:{
+  doc:'Whodoku: Raum für Mord', tag:'Raum für Mord', toDark:'Zum dunklen Design wechseln', toLight:'Zum hellen Design wechseln',
+  pitch:'Stelle alle ins Haus, eine Person pro Reihe und Spalte. Dann beschuldige den Täter.', hplay:'Übungsfall spielen', hhow:'So funktioniert es',
+  i_h:'So funktioniert es', i_sub:'Ein Mord-Logikrätsel in drei Schritten.', goal:'<b>Dein Ziel:</b> den Täter beschuldigen. Indem du alle platzierst, findest du heraus, wer es war.',
+  s1h:'Lies die Aussagen', s1p:'Jede verdächtige Person verrät dir eine Sache darüber, wo sie war: ein Zimmer, ein Möbelstück oder eine andere Person.',
+  s2h:'Platziere alle', s2p:'Stelle jede Person auf den Plan, auch das Opfer: genau eine pro Reihe und eine pro Spalte. Jede Aussage muss stimmen, etwa Adas <q>Ich war im Flur.</q>',
+  s3h:'Beschuldige den Täter', s3p:'Die einzige andere Person im Zimmer des Opfers war es. Hier ist das Ben. Beschuldige die Person, sobald du dir sicher bist.',
+  demoA:'Animiertes Beispiel: drei Personen und das Opfer werden platziert, und das Zimmer des Opfers wird rot', m1a:'Beispiel: das Haus mit Zimmern und Möbeln', m2a:'Beispiel: alle platziert, eine pro Reihe und Spalte', m3a:'Beispiel: das Zimmer des Opfers, nur mit Ben',
+  htp:'So wird gespielt',
+  r1:'<b>Dein Ziel:</b> den Täter beschuldigen. Der Täter ist die einzige andere Person im Zimmer des Opfers.',
+  r2:'Um ihn zu finden, platzierst du alle auf dem Plan, auch das Opfer. In jeder Reihe und jeder Spalte steht genau eine Person.',
+  r3:'Jede Aussage ist wahr. Man kann auf Sesseln, Sofas, Betten und Teppichen sitzen oder stehen, aber nicht auf den grauen Feldern. „Neben“ heißt direkt links, rechts, darüber oder darunter, im selben Zimmer.',
+  r4:'Beschuldige, sobald du dir sicher bist, auch bevor alle platziert sind. Je weniger du gebraucht hast, desto besser. Eine falsche Beschuldigung entlastet die Person.',
+  n1h:'Person wählen', n1p:'Tippe auf ein Gesicht unter dem Plan', n2h:'Platzieren', n2p:'Tippe auf ein Feld, noch mal zum Entfernen', n3h:'Ausschließen', n3p:'Wähle ✕, dann Felder antippen oder wischen', n4h:'Graue Felder', n4p:'Dort kann niemand stehen', n5h:'Haken', n5p:'Eine Aussage hakt sich ab, sobald sie stimmt', n6h:'Falsch beschuldigt', n6p:'Erst eine weitere Person richtig platzieren',
+  tutH:'Probier es selbst', tutSub:'Finde heraus, wer Herrn Grau getötet hat, und beschuldige die Person.', tReset:'Neu beginnen', tGo:'Fall 1 starten', tVic:'Herr Grau', tVicD:'Herrn Grau',
+  c1:'Tippe auf ein Gesicht unter dem Plan, um eine Person zu wählen, dann auf ein Feld, um sie zu platzieren.', c2:'Eine Person in jeder Reihe und jeder Spalte. Die Aussagen verraten dir, wo.', c3:'Gut. Eine Aussage hakt sich ab, sobald sie stimmt. Weiter so.', c4:'Alle sind platziert, aber etwas passt noch nicht. Achte auf einen roten Ring oder eine Aussage ohne Haken.',
+  tAccQ:'Alle stehen richtig. Wer war es? Tippe auf die Person.', tAccNo:(n,v)=>`Nicht ${n}. Schau noch mal, wer mit ${v} im Zimmer ist.`, cWin:(k,v)=>`<b>Fall gelöst!</b> Nur ${k} war mit ${v} im Zimmer. Du bist bereit für die echten Fälle.`,
+  go:'Ersten Fall starten', goCont:'Weiterspielen', nPlay:'Spielen', nCases:'Fälle', nGuide:'Anleitung', casesH:'Fälle',
+  packCount:(d,n)=>`${d} von ${n} gelöst`, stNew:'Neu', stProg:'Begonnen', stDone:'Gelöst', playing:'Aktueller Fall', prog:(a,b)=>`${a} von ${b} Fällen gelöst`, meta:(d,s)=>`${DIFF_DE[d]||d} · ${s} Verdächtige`,
+  prevCase:'Vorheriger Fall', nextCase:'Nächster Fall', boardA:'Grundriss', tboardA:'Übungsgrundriss', toolsA:'Werkzeuge', trayA:'Wähle eine Person oder das Kreuz',
+  undo:'Zurück', redo:'Vor', check:'Prüfen', hint:'Tipp', clear:'Leeren', xs:'Kreuz', vicS:'Opfer', placedA:'platziert',
+  st_h:'Aussagen', vicLab:'das Opfer', vicT:'Das Opfer. Platziere es auch auf dem Plan.', police:'Polizeibericht',
+  accuse:'Jemanden beschuldigen', accQ:'Wer war es?', accGo:n=>`${n} beschuldigen`, accPick:'Wähle eine Person', cancel:'Abbrechen', accLock:'Platziere eine weitere Person richtig', cleared:'entlastet',
+  accNo:n=>`Nicht ${n}. ${n} ist entlastet. Platziere eine weitere Person richtig und beschuldige dann erneut.`,
+  accScore:(r,n,w)=>` Du hast den Täter ${r>=n ? 'mit allen platzierten Personen' : `mit ${r} von ${n} platzierten Personen`} entlarvt${w ? `, nach ${w} ${pl(w,'Fehlversuch','Fehlversuchen')}` : ', gleich beim ersten Versuch'}.`,
+  win_h:'Fall gelöst', next:'Nächster Fall', stay:'Schließen', win:(k,r,v)=>`Nur ${k} war mit ${v} ${rin(r)}.`, winH:h=>h?` Gelöst mit ${h} ${pl(h,'Tipp','Tipps')}.`:' Ganz ohne Tipps gelöst.',
+  solvedS:(k,v)=>`Gelöst. ${k} war allein mit ${v}.`, planDone:'Alle stehen richtig. Jetzt beschuldige den Täter.',
+  placed:(a,b)=>`${a} von ${b} platziert`, hintsUsed:h=>` · ${h} ${pl(h,'Tipp','Tipps')} genutzt`,
+  rowTwo:r=>`In der ${r}. Reihe von oben stehen zwei Personen.`, colTwo:c=>`In der ${c}. Spalte von links stehen zwei Personen.`,
+  killBad:'Alle sind platziert, aber das Opfer muss sein Zimmer mit genau einer anderen Person teilen.',
+  allFit:(l,n)=>`Alle sind platziert, aber ${l} ${n>1?'stimmen':'stimmt'} noch nicht.`, hSay:(l,n)=>`was ${l} ${n>1?'sagen':'sagt'}`, policeSay:'der Polizeibericht',
+  blocked:t=>`Auf ${FDE[t][1]} ${icon(t)}<strong>${FDE[t][2]}</strong> kann niemand stehen.`, cleared2:'Plan geleert. „Zurück“ holt ihn wieder.',
+  bad:n=>`<strong>${n}</strong> ${pl(n,'Markierung ist','Markierungen sind')} falsch. Sie ${pl(n,'blinkt','blinken')}.`, ok:'Bisher ist nichts falsch.',
+  hLook:n=>`Schau dir <strong>${n}</strong> an.`, hWhy:s=>` Prüfe ${s}: Es bleibt nur ein Feld.`, hFree:' Für die Person ist nur noch ein Feld frei.', hRC:'die schon besetzten Reihen und Spalten', hKill:'die Täterregel',
+  hLine:(n,k,r)=>`Die ${r}. ${k==='row'?'Reihe von oben':'Spalte von links'} braucht noch jemanden, und nur <strong>${n}</strong> passt dorthin.`,
+  hSpot:(n,ri,r,c)=>`<strong>${n}</strong> gehört ${ri}: ${r}. Reihe von oben, ${c}. Spalte von links.`,
+  hMany:(n,k)=>`Schau dir <strong>${n}</strong> an. Es sind noch ${k} Felder möglich. Prüfe jedes gegen die Aussagen.`,
+  hWrongP:n=>`<strong>${n}</strong> steht am falschen Platz.`, hWrongX:'Eins deiner Kreuze steht auf einem Feld, auf dem jemand war.', hCheck:' Tippe auf Prüfen, um es zu sehen.', hAcc:'Alle sind platziert. Wer ist noch im Zimmer des Opfers?',
+  clue:{
+   room:c=>`Ich war ${rin(c.r)}.`, notRoom:c=>`Ich war nicht ${rin(c.r)}.`,
+   on:c=>({chair:'Ich saß in einem ', sofa:'Ich saß auf einem ', bed:'Ich lag auf einem ', rug:'Ich stand auf einem '})[c.t] + icon(c.t) + FDE[c.t][2] + '.',
+   floor:()=>'Ich stand auf dem blanken Boden, nicht auf einem Möbelstück.', beside:c=>`Ich war direkt neben ${FDE[c.t][3]} ${icon(c.t)}${FDE[c.t][2]}.`,
+   edge:c=>({top:'Ich war in der obersten Reihe.', bottom:'Ich war in der untersten Reihe.', left:'Ich war in der Spalte ganz links.', right:'Ich war in der Spalte ganz rechts.'})[c.e],
+   with:c=>`Ich war im selben Zimmer wie ${c.qn}.`, notWith:c=>`Ich war nicht im selben Zimmer wie ${c.qn}.`,
+   above:c=>`Ich war in einer Reihe weiter oben als ${c.qn}.`, below:c=>`Ich war in einer Reihe weiter unten als ${c.qn}.`, leftOf:c=>`Ich war in einer Spalte weiter links als ${c.qn}.`, rightOf:c=>`Ich war in einer Spalte weiter rechts als ${c.qn}.`,
+   alone:()=>'Ich war allein in meinem Zimmer.', count:c=>`Wir waren ${ZU[c.n]||c.n} in meinem Zimmer.`},
+  vclue:{ room:c=>`Die Leiche lag ${rin(c.r)}.`, on:c=>`Die Leiche ${c.t==='chair'?'saß in':'lag auf'} ${FDE[c.t][3]} ${icon(c.t)}${FDE[c.t][2]}.`, beside:c=>`Die Leiche lag direkt neben ${FDE[c.t][3]} ${icon(c.t)}${FDE[c.t][2]}.`}
+ }
+};
+const t = k => T[L][k];
+const tr = o => o == null ? '' : typeof o === 'string' ? o : (o[L] ?? o.en ?? '');
+const listJoin = a => a.length < 2 ? (a[0]||'') : a.slice(0,-1).join(', ') + (L==='de' ? ' und ' : ' and ') + a[a.length-1];
+const vname = (C, dat) => { const v = C.victim || {}; return (dat && v[L+'Dat']) || v[L] || v.en || C.people.find(p => p.v).name; };
+const pname = (C, i) => C.people[i].v ? vname(C) : C.people[i].name;
+function clueText(C, i){
+  const p = C.people[i], c = p.clue; if(!c) return '';
+  const set = p.v ? T[L].vclue : T[L].clue;
+  const f = set[c.k]; if(!f) return '';
+  return f(Object.assign({}, c, {qn: c.q !== undefined ? esc(pname(C, c.q)) : '', r: c.r !== undefined ? C.rooms[c.r].t : undefined}));
+}
+function applyStatic(){
+  document.documentElement.lang = L;
+  document.title = t('doc');
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
+  document.querySelectorAll('[data-h]').forEach(el => el.innerHTML = t(el.dataset.h));
+  document.querySelectorAll('[data-a]').forEach(el => el.setAttribute('aria-label', t(el.dataset.a)));
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l===L));
+}
+
+/* ---------- Drawing the plan ---------- */
+function boardSVG(C, pos, xs, o = {}){
+  const X = E.prep(C), n = C.n, R = C.room, vc = pos[X.vi];
+  let s = '';
+  for(let c=0;c<n*n;c++){
+    let cl = '';
+    if(o.vroom ? R[c]===R[C.people[X.vi].cell] : (o.solved && vc>=0 && R[c]===R[vc])) cl = 'tv' + (o.vroom ? ' ' + o.vroom : '');
+    if(cl) s += `<rect x="${c%n}" y="${Math.floor(c/n)}" width="1.01" height="1.01" class="${cl}"/>`;
+    if(X.blocked[c] && !cl) s += `<rect x="${c%n}" y="${Math.floor(c/n)}" width="1.01" height="1.01" class="bk"/>`;
+  }
+  let dots = '', walls = '';
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++){ const i = r*n+c;
+    if(c<n-1){ const l = `<line x1="${c+1}" y1="${r}" x2="${c+1}" y2="${r+1}"/>`; if(R[i]!==R[i+1]) walls += l; else dots += l; }
+    if(r<n-1){ const l = `<line x1="${c}" y1="${r+1}" x2="${c+1}" y2="${r+1}"/>`; if(R[i]!==R[i+n]) walls += l; else dots += l; } }
+  s += `<g class="gd">${dots}</g><g class="gw">${walls}</g><rect x="0" y="0" width="${n}" height="${n}" class="go"/>`;
+  if(o.labels !== false) C.rooms.forEach((rm,r) => {
+    const c = rm.lab, two = c%n < n-1 && R[c+1]===r && !X.fat[c+1], txt = rname(rm.t).toUpperCase();
+    const fs = Math.min(.2, ((two ? 2 : 1) - .12) / (txt.length * .63));
+    s += `<text x="${c%n + .07}" y="${Math.floor(c/n) + .07 + fs*.82}" font-size="${fs.toFixed(3)}" class="rlab">${esc(txt)}</text>`;
+  });
+  s += C.furn.map(f => `<g transform="translate(${f.c%n} ${Math.floor(f.c/n)})" class="gfu fu">${SYM[f.t]}</g>`).join('');
+  (xs||[]).forEach(c => { if(pos.includes(c)) return; const x = c%n+.5, y = Math.floor(c/n)+.5, d = .15;
+    s += `<path class="gx2${o.flashX && o.flashX.has(c) ? ' flash' : ''}" d="M${x-d} ${y-d}L${x+d} ${y+d}M${x+d} ${y-d}L${x-d} ${y+d}"/>`; });
+  C.people.forEach((p,i) => { const c = pos[i]; if(c<0) return;
+    const x = c%n, y = Math.floor(c/n), cx = x+.5, cy = y+.5;
+    let g = '';
+    if(o.sel===i) g += `<circle cx="${cx}" cy="${cy}" r=".44" class="ring"/>`;
+    if(o.conf && o.conf.has(i)) g += `<circle cx="${cx}" cy="${cy}" r=".41" class="cf"/>`;
+    if(p.v) g += `<circle cx="${cx}" cy="${cy}" r=".37" class="vbg"/><g transform="translate(${x} ${y})" class="gv">${FIG}</g>`;
+    else { const k = o.solved && p.k;
+      g += `<circle cx="${cx}" cy="${cy}" r=".3" class="${k ? 'pk' : 'pd'}"/>`;
+      if(o.killPop && p.k) g += `<circle cx="${cx}" cy="${cy}" r=".3" class="pk ${o.killPop}"/>`;
+      g += `<text x="${cx}" y="${cy+.012}" text-anchor="middle" dominant-baseline="central" font-size=".32" class="td">${esc(p.name[0])}</text>`; }
+    const cls = ['tok', o.flash && o.flash.has(i) ? 'flash' : '', o.fresh===i ? 'new' : '', o.tokCls ? o.tokCls(i) : ''].join(' ');
+    s += `<g class="${cls}">${g}</g>`;
+  });
+  return s;
+}
+const setBoard = (svg, C, inner) => { svg.setAttribute('viewBox', `-.08 -.08 ${C.n+.16} ${C.n+.16}`); svg.innerHTML = inner; };
+
+/* ---------- A game on one board (used by the cases and by the practice case) ---------- */
+function Game(el, kind){
+  const g = {el, kind, C:null, st:null, tool:0, info:'', undo:[], redo:[], stroke:null, flash:null, flashX:null, fresh:-1, won:false, lastHint:''};
+  g.order = () => { const C = g.C; return C.people.map((p,i) => i).sort((a,b) => (C.people[a].v - C.people[b].v) || C.people[a].name.localeCompare(C.people[b].name)); };
+  g.firstFree = () => g.order().find(i => g.st.pos[i] < 0) ?? g.order()[0];
+  g.setCase = (C, st) => {
+    g.C = C; g.st = st;
+    if(!Array.isArray(st.pos) || st.pos.length !== C.people.length) st.pos = C.people.map(() => -1);
+    if(!Array.isArray(st.x)) st.x = [];
+    g.undo = []; g.redo = []; g.info = ''; g.lastHint = ''; g.tool = g.firstFree(); g.render();
+  };
+  g.correct = () => g.st.pos.filter((c,i) => c === g.C.people[i].cell).length;
+  g.done = () => g.correct() === g.C.people.length;
+  g.snap = () => { g.undo.push({pos: g.st.pos.slice(), x: g.st.x.slice()}); g.redo = []; if(g.undo.length > 300) g.undo.shift(); };
+  g.restore = (from, to) => { const u = from.pop(); if(!u) return; to.push({pos: g.st.pos.slice(), x: g.st.x.slice()}); g.st.pos = u.pos; g.st.x = u.x; g.info = ''; g.changed(); };
+  g.conflicts = () => { const out = new Set(); E.ruleProblems(g.C, g.st.pos).forEach(p => { if(p.who) p.who.forEach(i => out.add(i)); }); return out; };
+  g.render = () => {
+    const C = g.C, st = g.st, solved = !!st.solved;
+    setBoard(el.board, C, boardSVG(C, st.pos, st.x, {solved, sel: solved ? -1 : g.tool, conf: solved ? null : g.conflicts(), flash: g.flash, flashX: g.flashX, fresh: g.fresh}));
+    g.fresh = -1;
+    el.board.classList.toggle('won', g.won); if(g.won){ g.won = false; setTimeout(() => el.board.classList.remove('won'), 1500); }
+    // tray
+    el.tray.style.setProperty('--k', C.people.length + 1);
+    el.tray.innerHTML = g.order().map(i => { const p = C.people[i], on = st.pos[i] >= 0;
+      return `<button data-i="${i}" aria-pressed="${g.tool===i}" class="${on ? 'on' : ''}" aria-label="${esc(pname(C,i))}${on ? ', ' + t('placedA') : ''}"><span class="dk${p.v ? ' vic' : ''}" aria-hidden="true">${p.v ? FIGSVG : esc(p.name[0])}</span><span class="tn" aria-hidden="true">${esc(p.v ? t('vicS') : p.name)}</span></button>`; }).join('')
+      + `<button data-i="-1" aria-pressed="${g.tool===-1}"><span class="dk x" aria-hidden="true">✕</span><span class="tn">${t('xs')}</span></button>`;
+    // statements
+    const pos = st.pos, all = pos.every(c => c >= 0), clean = all && !E.ruleProblems(C, pos).length;
+    el.clues.innerHTML = g.order().map(i => { const p = C.people[i];
+      const ok = !!p.clue && E.holds(C, p.clue, i, pos) === true, miss = clean && !!p.clue && !ok && !solved;
+      const cls = `${ok ? 'auto' : ''}${miss ? ' miss' : ''}${g.tool===i && !solved ? ' hot' : ''}${p.v ? ' vic' : ''}`;
+      if(p.v) return `<li data-i="${i}" class="${cls}" tabindex="0"><span class="disc vic" aria-hidden="true">${FIGSVG}</span><span><b>${p.clue ? t('police') : esc(vname(C))}</b><span class="say">${p.clue ? clueText(C,i) : t('vicT')}</span></span></li>`;
+      return `<li data-i="${i}" class="${cls}" tabindex="0"><span class="disc" aria-hidden="true">${esc(p.name[0])}</span><span><b>${esc(p.name)}</b><q class="say">${clueText(C,i)}</q></span></li>`; }).join('');
+    g.onRender && g.onRender();
+  };
+  g.changed = () => { g.lastHint = ''; g.render(); save(); g.after && g.after(); };
+  g.tapCell = c => {
+    const C = g.C, X = E.prep(C), pos = g.st.pos, j = pos.indexOf(c);
+    if(X.blocked[c]){ g.info = T[L].blocked(X.fat[c]); g.render(); return; }
+    if(j >= 0 && j !== g.tool){ g.tool = j; g.info = ''; g.render(); return; }
+    g.snap();
+    if(j === g.tool){ pos[j] = -1; }
+    else { pos[g.tool] = c; g.st.x = g.st.x.filter(y => y !== c); g.fresh = g.tool; }
+    g.info = ''; g.changed();
+  };
+  const cellAt = ev => { const p = el.board.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; const q = p.matrixTransform(el.board.getScreenCTM().inverse()); const n = g.C.n; if(q.x<0||q.y<0||q.x>=n||q.y>=n) return -1; return Math.floor(q.y)*n + Math.floor(q.x); };
+  const crossAt = c => { const X = E.prep(g.C); if(c<0 || X.blocked[c] || g.st.pos.includes(c)) return; const has = g.st.x.includes(c); if(has === g.stroke.add) return; g.st.x = g.stroke.add ? g.st.x.concat(c) : g.st.x.filter(y => y!==c); g.stroke.ch = true; g.info = ''; g.render(); };
+  el.board.addEventListener('pointerdown', ev => {
+    if(!g.C || g.st.solved) return;
+    const c = cellAt(ev); if(c < 0) return;
+    ev.preventDefault();
+    if(g.tool === -1){
+      const X = E.prep(g.C);
+      if(X.blocked[c]){ g.info = T[L].blocked(X.fat[c]); g.render(); return; }
+      if(g.st.pos.includes(c)){ g.tool = g.st.pos.indexOf(c); g.render(); return; }
+      g.stroke = {add: !g.st.x.includes(c), snap: {pos: g.st.pos.slice(), x: g.st.x.slice()}, ch: false};
+      try{ el.board.setPointerCapture(ev.pointerId); }catch(e){}
+      crossAt(c);
+    } else g.tapCell(c);
+  });
+  el.board.addEventListener('pointermove', ev => { if(g.stroke) crossAt(cellAt(ev)); });
+  const end = () => { if(!g.stroke) return; if(g.stroke.ch){ g.undo.push(g.stroke.snap); g.redo = []; g.changed(); } g.stroke = null; };
+  el.board.addEventListener('pointerup', end); el.board.addEventListener('pointercancel', end);
+  el.tray.addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if(!b) return; g.tool = +b.dataset.i; g.info = ''; g.render(); });
+  el.clues.addEventListener('click', ev => { const li = ev.target.closest('li[data-i]'); if(!li || g.st.solved) return; g.tool = +li.dataset.i; g.info = ''; g.render(); });
+  el.clues.addEventListener('keydown', ev => { if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); ev.target.click(); } });
+
+  /* Text hints. They never change the board. */
+  g.hint = () => {
+    const C = g.C, pos = g.st.pos, xs = g.st.x;
+    const wrongP = g.order().find(i => pos[i] >= 0 && pos[i] !== C.people[i].cell);
+    if(wrongP !== undefined) return {k:'wrongP', i: wrongP};
+    const sol = new Set(C.people.map(p => p.cell));
+    if(xs.some(c => sol.has(c))) return {k:'wrongX'};
+    const fixed = {}; pos.forEach((c,i) => { if(c >= 0) fixed[i] = c; });
+    if(Object.keys(fixed).length === C.people.length) return {k:'done'};
+    const r = E.propagate(C, {fixed, gone: new Set(xs)});
+    const ev = r.events.find(e => fixed[e.i] === undefined);
+    if(ev) return {k:'ev', ev};
+    let best = -1; r.dom.forEach((d,i) => { if(fixed[i] === undefined && (best < 0 || d.size < r.dom[best].size)) best = i; });
+    return {k:'many', i: best, n: r.dom[best].size};
+  };
+  g.hintText = (H, again) => {
+    const C = g.C, nm = i => esc(pname(C, i)), main = kind === 'main';
+    if(H.k==='wrongP') return T[L].hWrongP(nm(H.i)) + (main ? t('hCheck') : '');
+    if(H.k==='wrongX') return t('hWrongX') + (main ? t('hCheck') : '');
+    if(H.k==='done') return t('hAcc');
+    if(H.k==='many') return T[L].hMany(nm(H.i), H.n);
+    const ev = H.ev, i = ev.i;
+    if(again) return T[L].hSpot(nm(i), rin(C.rooms[C.room[ev.cell]].t), Math.floor(ev.cell/C.n)+1, ev.cell%C.n+1);
+    if(ev.hidden && ev.hidden.i === i) return T[L].hLine(nm(i), ev.hidden.kind, ev.hidden.r+1);
+    const vi = C.people.findIndex(p => p.v), ss = [...ev.why.s];
+    const says = ss.filter(j => j !== vi).slice(0,3).map(nm), parts = [];
+    if(says.length) parts.push(T[L].hSay(listJoin(says), says.length));
+    if(ss.includes(vi)) parts.push(t('policeSay'));
+    if(ev.why.rc) parts.push(t('hRC'));
+    if(ev.why.kill) parts.push(t('hKill'));
+    return T[L].hLook(nm(i)) + (parts.length ? T[L].hWhy(listJoin(parts)) : t('hFree'));
+  };
+  g.askHint = () => {
+    const H = g.hint();
+    const key = JSON.stringify([H.k, H.i, H.ev && H.ev.i, g.st.pos, g.st.x]);
+    const again = key === g.lastHint && H.k === 'ev'; g.lastHint = key;
+    return g.hintText(H, again);
+  };
+  return g;
+}
+
+/* ---------- State ---------- */
+let S = {ver:1, cur:0, c:{}};
+const $ = id => document.getElementById(id);
+const STORE = 'whodoku';
+function cs(i){ const k = caseKey(i); return S.c[k] || (S.c[k] = {pos:null, x:[], hints:0, solved:false}); }
+function save(){ if(D[S.cur]) S.curKey = caseKey(S.cur); try{ localStorage.setItem(STORE, JSON.stringify(S)); }catch(e){} }
+const smooth = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
+const G = Game({board: $('board'), tray: $('tray'), clues: $('clues')}, 'main');
+let C = null, accSel = -1;
+function load(i){
+  S.cur = i; C = D[i];
+  accSel = -1; $('accPick').hidden = true; $('win').hidden = true;
+  G.setCase(C, cs(i));
+  texts(); save();
+}
+function texts(){
+  $('ctitle').textContent = tr(C.title);
+  $('cblurb').textContent = tr(C.blurb);
+  if(!$('win').hidden) winText();
+  renderNav(); G.render();
+}
+G.onRender = () => {
+  const st = G.st, pos = st.pos, P = C.people.length, killer = C.people.find(p => p.k);
+  let msg = G.info;
+  if(!msg){
+    if(st.solved) msg = T[L].solvedS(esc(killer.name), esc(vname(C, true)));
+    else if(G.done()) msg = t('planDone');
+    else {
+      const pr = E.ruleProblems(C, pos), rw = pr.find(p => p.k==='row'), cl = pr.find(p => p.k==='col');
+      const all = pos.every(c => c >= 0);
+      if(rw) msg = T[L].rowTwo(rw.r+1);
+      else if(cl) msg = T[L].colTwo(cl.c+1);
+      else if(all && pr.some(p => p.k==='killer')) msg = t('killBad');
+      else if(all){
+        const miss = G.order().filter(i => C.people[i].clue && E.holds(C, C.people[i].clue, i, pos) !== true);
+        const names = miss.filter(i => !C.people[i].v).map(i => esc(C.people[i].name)), parts = names.length ? [T[L].hSay(listJoin(names), names.length)] : [];
+        if(miss.some(i => C.people[i].v)) parts.push(t('policeSay'));
+        if(parts.length) msg = T[L].allFit(listJoin(parts), parts.length);
+      }
+      if(!msg) msg = T[L].placed(pos.filter(c => c>=0).length, P) + (st.hints ? T[L].hintsUsed(st.hints) : '');
+    }
+  }
+  $('status').innerHTML = msg;
+  $('undo').disabled = !G.undo.length || st.solved; $('redo').disabled = !G.redo.length || st.solved;
+  $('check').disabled = $('hint').disabled = st.solved;
+  renderAcc();
+};
+G.after = () => { if(!G.st.solved && G.done()){ $('accPick').hidden = false; renderAcc(); } };
+
+function renderNav(){
+  const pk = D.map((c,i) => i).filter(i => D[i].pack === D[S.cur].pack), at = pk.indexOf(S.cur);
+  $('cprev').disabled = at <= 0; $('cnext').disabled = at >= pk.length-1;
+  $('cprev').dataset.i = pk[at-1] ?? ''; $('cnext').dataset.i = pk[at+1] ?? '';
+}
+['cprev','cnext'].forEach(id => $(id).onclick = () => { const i = $(id).dataset.i; if(i!=='') load(+i); });
+
+/* ---------- Accusation ----------
+   The goal is to name the killer, at any time. Right: the case closes, scored by how many
+   people were placed correctly. Wrong: that suspect is cleared, and the next accusation
+   unlocks once one more person is placed correctly. */
+const accLocked = st => st.lock != null && !G.done() && G.correct() <= st.lock;
+function renderAcc(){
+  const st = G.st;
+  $('acc').hidden = !!st.solved;
+  if(st.solved){ $('accPick').hidden = true; return; }
+  const locked = accLocked(st), wrong = st.wrong || [];
+  $('accBtn').disabled = locked;
+  $('accBtn').querySelector('span').textContent = t(locked ? 'accLock' : 'accuse');
+  if(locked){ $('accPick').hidden = true; accSel = -1; }
+  if(wrong.includes(accSel)) accSel = -1;
+  $('accList').innerHTML = G.order().filter(i => !C.people[i].v).map(i => { const p = C.people[i];
+    return `<button data-i="${i}" aria-pressed="${accSel===i}"${wrong.includes(i) ? ' disabled' : ''}><span class="ad" aria-hidden="true">${esc(p.name[0])}</span>${esc(p.name)}${wrong.includes(i) ? ` <small>${t('cleared')}</small>` : ''}</button>`; }).join('');
+  $('accGo').disabled = accSel < 0;
+  $('accGo').textContent = accSel < 0 ? t('accPick') : T[L].accGo(C.people[accSel].name);
+}
+function winText(){
+  const st = G.st, v = C.people.find(p => p.v), k = C.people.find(p => p.k);
+  $('wintext').innerHTML = T[L].win(esc(k.name), C.rooms[C.room[v.cell]].t, esc(vname(C, true))) + (st.acc ? T[L].accScore(st.acc.r, C.people.length, st.acc.w) : '') + T[L].winH(st.hints);
+}
+function accuse(i){
+  const st = G.st, p = C.people[i];
+  $('accPick').hidden = true; accSel = -1;
+  if(p.k){
+    st.acc = {r: G.correct(), w: (st.wrong || []).length};
+    G.snap();
+    st.pos = C.people.map(q => q.cell);
+    st.solved = true; G.won = true; G.info = '';
+    winText();
+    $('next').hidden = S.cur === D.length-1;
+    $('win').hidden = false;
+    G.render(); save();
+    $('win').scrollIntoView({behavior: smooth(), block: 'center'});
+  } else {
+    st.wrong = [...(st.wrong || []), i]; st.lock = G.correct();
+    G.info = T[L].accNo(esc(p.name));
+    G.render(); save();
+  }
+}
+$('accBtn').onclick = () => { accSel = -1; $('accPick').hidden = !$('accPick').hidden; renderAcc(); if(!$('accPick').hidden) $('accPick').scrollIntoView({behavior: smooth(), block: 'nearest'}); };
+$('accList').onclick = ev => { const b = ev.target.closest('button[data-i]'); if(!b || b.disabled) return; accSel = +b.dataset.i; renderAcc(); };
+$('accX').onclick = () => { accSel = -1; $('accPick').hidden = true; renderAcc(); };
+$('accGo').onclick = () => { if(accSel >= 0) accuse(accSel); };
+
+$('undo').onclick = () => G.restore(G.undo, G.redo);
+$('redo').onclick = () => G.restore(G.redo, G.undo);
+$('clear').onclick = () => { G.snap(); const st = G.st; st.pos = C.people.map(() => -1); st.x = []; st.solved = false; $('win').hidden = true; G.tool = G.firstFree(); G.info = t('cleared2'); G.render(); save(); };
+$('check').onclick = () => {
+  const st = G.st, sol = new Set(C.people.map(p => p.cell));
+  const bad = new Set(st.pos.map((c,i) => c >= 0 && c !== C.people[i].cell ? i : -1).filter(i => i >= 0));
+  const badX = new Set(st.x.filter(c => sol.has(c)));
+  const n = bad.size + badX.size;
+  G.info = n ? T[L].bad(n) : t('ok'); G.flash = bad; G.flashX = badX;
+  G.render(); G.flash = G.flashX = null;
+  if(n) setTimeout(() => { G.info = ''; G.render(); }, 2600);
+};
+$('hint').onclick = () => { if(G.st.solved) return; G.st.hints = (G.st.hints||0) + 1; G.info = G.askHint(); G.render(); save(); };
+$('next').onclick = () => { load(Math.min(S.cur+1, D.length-1)); window.scrollTo({top:0, behavior: smooth()}); };
+$('stay').onclick = () => { $('win').hidden = true; };
+
+/* ---------- Views, theme, language ---------- */
+function caseState(i){ const st = S.c[caseKey(i)]; if(!st) return 'stNew'; if(st.solved) return 'stDone'; return (st.pos && st.pos.some(c => c >= 0)) || (st.x && st.x.length) ? 'stProg' : 'stNew'; }
+const solvedCount = () => D.filter((d,i) => caseState(i)==='stDone').length;
+function renderCaseList(){
+  $('clsub').textContent = T[L].prog(solvedCount(), D.length) + '.';
+  $('clist').innerHTML = PACKS.map(p => {
+    const rows = D.map((c,i) => ({c,i})).filter(x => x.c.pack === p);
+    const done = rows.filter(x => caseState(x.i)==='stDone').length;
+    return `<li class="ph"><h2>${esc(tr(p.title))}</h2><small>${T[L].packCount(done, rows.length)}</small></li>` + (p.blurb ? `<li class="pb">${esc(tr(p.blurb))}</li>` : '') +
+      rows.map(({c,i},j) => { const k = caseState(i); return `<li><button data-i="${i}" class="${k==='stDone'?'ok':''}${i===S.cur?' cur':''}"${i===S.cur ? ` aria-label="${esc(tr(c.title))}, ${t('playing')}"` : ''}><span class="cn">${k==='stDone'?'✓':j+1}</span><span><b>${esc(tr(c.title))}</b><small>${T[L].meta(c.diff, c.people.length-1)}</small></span><span class="st">${t(k)}</span></button></li>`; }).join('');
+  }).join('');
+}
+function goLabel(){ const any = Object.values(S.c).some(x => x.solved || (x.pos && x.pos.some(c => c >= 0))); $('golbl').textContent = t(any ? 'goCont' : 'go'); }
+function show(v){
+  S.view = v;
+  ['play','cases','guide'].forEach(x => $('v-'+x).hidden = x!==v);
+  document.querySelectorAll('#tabbar button').forEach(b => b.dataset.v===v ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
+  if(v==='cases') renderCaseList();
+  if(v==='guide') goLabel();
+  window.scrollTo(0,0); save();
+}
+$('tabbar').addEventListener('click', ev => { const b = ev.target.closest('button'); if(b) show(b.dataset.v); });
+$('clist').addEventListener('click', ev => { const b = ev.target.closest('button'); if(!b) return; const i = +b.dataset.i; if(i!==S.cur) load(i); show('play'); });
+const mq = matchMedia('(prefers-color-scheme: dark)');
+function isDark(){ const d = document.documentElement.dataset.theme; return d ? d==='dark' : mq.matches; }
+function themeUI(){ const dk = isDark(); document.documentElement.classList.toggle('dk', dk); const lbl = t(dk ? 'toLight' : 'toDark'); $('theme').setAttribute('aria-label', lbl); $('theme').title = lbl; }
+mq.addEventListener('change', themeUI);
+$('theme').onclick = () => { const th = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = th; S.theme = th; themeUI(); save(); };
+function setLang(l){ if(l===L) return; L = l; S.lang = l; applyStatic(); themeUI(); G.info = ''; tG.info = ''; texts(); tRender(); guideArt(); if(S.view==='cases') renderCaseList(); if(S.view==='guide') goLabel(); save(); }
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l));
+
+/* ---------- Guide pictures ---------- */
+const DEMO = {n:3, room:[0,0,1,0,0,1,2,2,2], rooms:[{t:'lounge',lab:0},{t:'study',lab:2},{t:'hall',lab:6}],
+  furn:[{t:'sofa',c:1},{t:'desk',c:5},{t:'piano',c:6}],
+  people:[{name:'Ada',cell:8,v:0,k:0},{name:'Ben',cell:0,v:0,k:1},{name:'V',cell:4,v:1,k:0}]};
+function guideArt(){
+  const sol = DEMO.people.map(p => p.cell), none = DEMO.people.map(() => -1);
+  setBoard($('m1'), DEMO, boardSVG(DEMO, none, [], {labels:false}));
+  setBoard($('m2'), DEMO, boardSVG(DEMO, sol, [], {labels:false}));
+  setBoard($('m3'), DEMO, boardSVG(DEMO, sol, [], {labels:false, solved:true}));
+  setBoard($('demo'), DEMO, boardSVG(DEMO, sol, [], {labels:false, vroom:'dm-r', killPop:'dm-kr', tokCls: i => 'dm-t' + i}));
+}
+
+/* ---------- Practice case ---------- */
+const TU = {"n": 3, "room": [2, 2, 2, 1, 1, 0, 1, 1, 0], "rooms": [{"t": "dining", "lab": 5}, {"t": "bath", "lab": 3}, {"t": "hall", "lab": 0}], "furn": [{"t": "rug", "c": 2}, {"t": "bath", "c": 6}, {"t": "table", "c": 8}], "people": [{"name": "Ada", "cell": 3, "v": 0, "k": 1, "clue": {"k": "edge", "e": "left"}}, {"name": "Ben", "cell": 2, "v": 0, "k": 0, "clue": {"k": "on", "t": "rug"}}, {"name": "Mr Gray", "cell": 7, "v": 1, "k": 0, "clue": null}]};
+TU.victim = {en:'Mr Gray', de:'Herr Grau', deDat:'Herrn Grau'};
+const tG = Game({board: $('tboard'), tray: $('ttray'), clues: $('tclues')}, 'tut');
+let tAcc = false, tAccMsg = '', tHintMsg = '';
+const tWin = () => tAcc && tG.done();
+function tRender(){ tG.st.solved = tWin(); tG.render(); }
+tG.onRender = () => {
+  const st = tG.st, pos = st.pos, win = tWin(), plan = tG.done(), v = TU.people.find(p => p.v), k = TU.people.find(p => p.k);
+  const coach = $('coach'); coach.classList.toggle('win', win);
+  const all = pos.every(c => c >= 0), ticks = TU.people.some((p,i) => p.clue && E.holds(TU, p.clue, i, pos) === true);
+  coach.innerHTML = win ? T[L].cWin(esc(k.name), esc(vname(TU, true))) : plan ? (tAccMsg || t('tAccQ')) : tG.info ? tG.info : tHintMsg ? tHintMsg : pos.every(c => c < 0) ? t('c1') : all ? t('c4') : ticks ? t('c3') : t('c2');
+  $('tacc').hidden = !plan || win;
+  if(plan && !win) $('tacc').innerHTML = tG.order().filter(i => !TU.people[i].v).map(i => `<button data-i="${i}"><span class="ad" aria-hidden="true">${esc(TU.people[i].name[0])}</span>${esc(TU.people[i].name)}</button>`).join('');
+  $('tgo').hidden = !win; $('go').hidden = win;
+  S.tut = {pos: pos.slice(), x: st.x.slice(), win};
+};
+tG.after = () => { tHintMsg = ''; if(!tG.done()) tAccMsg = ''; };
+$('tacc').onclick = ev => { const b = ev.target.closest('button[data-i]'); if(!b) return; const p = TU.people[+b.dataset.i];
+  if(p.k){ tAcc = true; tAccMsg = ''; tG.won = true; } else tAccMsg = T[L].tAccNo(esc(p.name), esc(vname(TU, true)));
+  tRender(); save(); };
+$('treset').onclick = () => { tG.st.pos = TU.people.map(() => -1); tG.st.x = []; tAcc = false; tAccMsg = ''; tHintMsg = ''; tG.info = ''; tG.tool = tG.firstFree(); tRender(); save(); };
+$('thint').onclick = () => { if(tWin()) return; tHintMsg = tG.askHint(); tG.info = ''; tG.render(); };
+$('tgo').onclick = () => { load(0); show('play'); };
+$('go').onclick = () => show('play');
+$('hplay').onclick = () => document.querySelector('.tut').scrollIntoView({behavior: smooth(), block:'start'});
+$('hhow').onclick = () => $('ititle').scrollIntoView({behavior: smooth(), block:'start'});
+
+function start(data){
+  const h = location.hash.slice(1).toLowerCase();
+  try{ const ls = JSON.parse(localStorage.getItem(STORE) || 'null'); if(ls && ls.c) S = ls; }catch(e){}
+  if(data && data.c) S = data;
+  if(S.ver !== 1){ S.ver = 1; }
+  if(S.curKey){ const i = D.findIndex((d,j) => caseKey(j)===S.curKey); if(i>=0) S.cur = i; }
+  if(!(S.cur>=0 && S.cur<D.length)) S.cur = 0;
+  L = (h==='de' || h==='en') ? h : (S.lang==='de' ? 'de' : 'en'); S.lang = L;
+  if(S.theme==='dark' || S.theme==='light') document.documentElement.dataset.theme = S.theme;
+  applyStatic(); themeUI(); guideArt();
+  const first = !S.seen;
+  S.seen = true;
+  const tst = {pos: null, x: []};
+  if(S.tut && Array.isArray(S.tut.pos) && S.tut.pos.length===TU.people.length){ tst.pos = S.tut.pos.slice(); tst.x = (S.tut.x||[]).slice(); tAcc = !!S.tut.win; }
+  tG.setCase(TU, tst); tRender();
+  load(S.cur);
+  show(first ? 'guide' : (S.view==='cases' ? 'cases' : 'play'));
+}
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
